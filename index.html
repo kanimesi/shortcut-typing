@@ -25,6 +25,9 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px
 .navrow{display:flex;gap:8px;align-items:center;margin:10px 0}
 .navrow .spacer{flex:1}
 .badge{display:inline-block;background:#333;border-radius:10px;padding:1px 10px;font-size:13px}
+.listrow{display:flex;gap:12px;align-items:baseline;padding:10px 4px;border-bottom:1px solid #333;cursor:pointer}
+.listrow:active{background:#222}.listkey{font-weight:bold;min-width:150px;word-break:break-all}.listdesc{flex:1}
+@media(max-width:520px){.listkey{min-width:110px}}
 @media(max-width:520px){.wrap{padding:12px}h1{font-size:18px}.q{font-size:21px}.keybig{font-size:27px}nav button{padding:12px 6px;font-size:15px}.navrow button{flex:1}}
 </style></head><body><div class="wrap">
 <h1>ショートカット・タイピング練習</h1>
@@ -41,8 +44,15 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px
 <div class="row">
 <label>種類 <select id="learn-type"><option value="sc">ショートカット</option><option value="ex">Excel関数</option></select></label>
 <label>範囲 <select id="learn-cat"></select></label>
+<span class="row" style="margin:0"><button id="learn-view-card" class="on">カード</button><button id="learn-view-list">一覧</button></span>
 </div>
-<div class="card learn">
+<div id="learn-list-wrap" hidden>
+<input type="text" id="learn-search" placeholder="検索（キー・説明）" style="margin:8px 0">
+<div class="muted" id="learn-list-count"></div>
+<div id="learn-list"></div>
+<p class="muted">行をタップするとそのカードが開きます。</p>
+</div>
+<div class="card learn" id="learn-card">
 <div class="muted" id="learn-progress-text"></div>
 <div class="progress"><div id="learn-progress-bar"></div></div>
 <div class="muted" id="learn-meta"></div>
@@ -599,7 +609,39 @@ function exLearn(q){
  if(d)return{title:name,dd1:d[0],dd2:d[1],dd3:d[2]};
  return{title:q.c[q.a],dd1:q.ex,dd2:"例は練習問題の解説で確認できます。",dd3:"経理の実務で使う場面を1つ思い浮かべてから練習へ進むと覚えやすくなります。"};
 }
-let learn={type:"sc",cat:"すべて",queue:[],pos:0};
+let learn={type:"sc",cat:"すべて",queue:[],pos:0,view:"card"};
+function escH(t){return String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function setLearnView(v){learn.view=v;
+ document.getElementById("learn-view-card").classList.toggle("on",v==="card");
+ document.getElementById("learn-view-list").classList.toggle("on",v==="list");
+ document.getElementById("learn-card").hidden=v!=="card";
+ document.getElementById("learn-list-wrap").hidden=v!=="list";
+ if(v==="list")renderLearnList();}
+function renderLearnList(){
+ let kw=document.getElementById("learn-search").value.trim().toLowerCase();
+ let box=document.getElementById("learn-list");box.innerHTML="";let shown=0;
+ if(learn.type==="sc"){
+  let groups={};learn.queue.forEach(idx=>{let s=SHORTCUTS[idx];
+   if(kw&&!(s.disp+" "+s.q+" "+s.cat).toLowerCase().includes(kw))return;
+   (groups[s.cat]=groups[s.cat]||[]).push(idx)});
+  cats.forEach(cat=>{let idxs=groups[cat];if(!idxs)return;
+   let h=document.createElement("h2");h.textContent=cat+"（"+idxs.length+"）";box.appendChild(h);
+   idxs.forEach(idx=>{let s=SHORTCUTS[idx],st=db.sc[idx]||{ok:0,ng:0};shown++;
+    let r=document.createElement("div");r.className="listrow";
+    r.innerHTML='<span class="listkey">'+escH(s.disp)+'</span><span class="listdesc">'+escH(s.q)+(db.fav[idx]?' <span class="badge">★</span>':"")+'</span><span class="muted">正'+st.ok+' 誤'+st.ng+'</span>';
+    r.onclick=()=>{learn.pos=learn.queue.indexOf(idx);showLearn();setLearnView("card")};
+    box.appendChild(r)})});
+ }else{
+  learn.queue.forEach(idx=>{let q=EXCEL[idx],d=exLearn(q);
+   if(kw&&!(d.title+" "+q.q+" "+q.ex).toLowerCase().includes(kw))return;shown++;
+   let r=document.createElement("div");r.className="listrow";
+   r.innerHTML='<span class="listkey">'+escH(d.title)+'</span><span class="listdesc">'+escH(q.q)+'</span>';
+   r.onclick=()=>{learn.pos=learn.queue.indexOf(idx);showLearn();setLearnView("card")};
+   box.appendChild(r)});
+ }
+ document.getElementById("learn-list-count").textContent=shown+"件";
+ if(!shown)box.innerHTML='<p class="muted">該当なし</p>';
+}
 function learnCats(){
  let sel=document.getElementById("learn-cat");sel.innerHTML="";
  let list=learn.type==="sc"?["すべて"].concat(cats):["すべて"];
@@ -611,7 +653,7 @@ function buildLearn(){
  learn.cat=document.getElementById("learn-cat").value||"すべて";
  if(learn.type==="sc")learn.queue=SHORTCUTS.map((s,i)=>i).filter(i=>learn.cat==="すべて"||SHORTCUTS[i].cat===learn.cat);
  else learn.queue=EXCEL.map((q,i)=>i);
- learn.pos=0;showLearn();
+ learn.pos=0;showLearn();if(learn.view==="list")renderLearnList();
 }
 function showLearn(){
  setProgress("learn",learn.pos,learn.queue.length);
@@ -669,9 +711,13 @@ document.getElementById("learn-practice").onclick=()=>{
 document.addEventListener("keydown",e=>{
  if(document.getElementById("tab-learn").hidden)return;
  if(e.target.tagName==="INPUT"||e.target.tagName==="SELECT")return;
+ if(learn.view!=="card")return;
  if(e.key==="ArrowRight"||e.key==="Enter")document.getElementById("learn-next").click();
  if(e.key==="ArrowLeft")document.getElementById("learn-prev").click();
 });
+document.getElementById("learn-view-card").onclick=()=>setLearnView("card");
+document.getElementById("learn-view-list").onclick=()=>setLearnView("list");
+document.getElementById("learn-search").oninput=renderLearnList;
 learnCats();buildLearn();
 
 /* ---------- records ---------- */
