@@ -86,7 +86,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px
 <div class="q" id="sc-q"></div>
 <p class="muted">実際にキーを押して回答してください。押せないキー（Winキーなど）は下の画面キーで入力できます。</p>
 <details id="sc-keys-wrap"><summary>画面キーを表示する</summary><div class="keys" id="sc-keys"></div></details>
-<div class="row"><button id="sc-submit" class="primary">画面キーで回答</button><button id="sc-hint">ヒント</button><button id="sc-fav">☆ お気に入り</button><button id="sc-skip">スキップ</button></div>
+<div class="row"><button id="sc-submit" class="primary">画面キーで回答</button><button id="sc-hint">ヒント</button><button id="sc-fav">☆ お気に入り</button><button id="sc-skip">スキップ</button><button id="sc-giveup">わからない</button></div>
 <div id="sc-pressed" class="muted"></div>
 <div id="sc-result"></div>
 <div class="navrow"><button id="sc-prev">← 戻る</button><span class="spacer"></span><button id="sc-next">次へ →</button></div>
@@ -98,7 +98,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px
 <div class="muted" id="ex-progress-text"></div>
 <div class="progress"><div id="ex-progress-bar"></div></div>
 <div class="muted" id="ex-score"></div>
-<div class="q" id="ex-q"></div><div class="choices" id="ex-choices"></div><div id="ex-result"></div>
+<div class="q" id="ex-q"></div><div class="choices" id="ex-choices"></div><div class="row"><button id="ex-giveup">わからない</button></div><div id="ex-result"></div>
 <div class="navrow"><button id="ex-prev">← 戻る</button><span class="spacer"></span><button id="ex-next">次へ →</button></div>
 </div>
 </section>
@@ -142,7 +142,7 @@ const TYPING={"日本語文": ["今日は良い天気ですね。", "請求書�
 const LS="shortcut-typing-v1";
 let db=JSON.parse(localStorage.getItem(LS)||"{}");
 db.sc=db.sc||{};db.fav=db.fav||{};db.ty=db.ty||[];db.days=db.days||{};db.ex=db.ex||{ok:0,ng:0};
-db.srs=db.srs||{};db.lessons=db.lessons||{};db.weakKeys=db.weakKeys||{};db.drillBest=db.drillBest||0;db.sushiBest=db.sushiBest||{};
+db.srs=db.srs||{};db.exQ=db.exQ||{};db.exSrs=db.exSrs||{};db.lessons=db.lessons||{};db.weakKeys=db.weakKeys||{};db.drillBest=db.drillBest||0;db.sushiBest=db.sushiBest||{};
 function save(){localStorage.setItem(LS,JSON.stringify(db))}
 function today(){return new Date().toISOString().slice(0,10)}
 function localDate(offset){let d=new Date();d.setDate(d.getDate()+(offset||0));return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
@@ -286,6 +286,21 @@ function judgeSc(got){
   :'<p class="ng">不正解。正解は <b>'+SHORTCUTS[cur].disp+'</b>'+(first?"（明日「今日の復習」に出ます）":"")+'</p>';
  if(ok){let p=sc.pos;setTimeout(()=>{if(sc.pos===p)nextSc()},700)}
 }
+function giveUpSc(){
+ let cur=curSc();
+ if(cur===null||cur===undefined)return;
+ if(sc.mode==="drill"&&!sc.drillOn)return;
+ let first=sc.answered[sc.pos]===undefined;
+ if(first){
+  sc.answered[sc.pos]=false;
+  db.sc[cur]=db.sc[cur]||{ok:0,ng:0};
+  db.sc[cur].ng++;srsWrong(cur);
+  markDay();save();renderReviewCount();
+ }
+ document.getElementById("sc-result").innerHTML='<p class="ng">正解は <b>'+SHORTCUTS[cur].disp+'</b>'+(first?"（不正解として記録。明日「今日の復習」に出ます）":"")+'</p><p class="muted">'+scTip(SHORTCUTS[cur])+'</p>';
+ if(sc.mode==="drill"){let p=sc.pos;setTimeout(()=>{if(sc.pos===p)nextSc()},900)}
+}
+document.getElementById("sc-giveup").onclick=giveUpSc;
 document.getElementById("sc-next").onclick=nextSc;
 document.getElementById("sc-prev").onclick=prevSc;
 document.getElementById("sc-skip").onclick=nextSc;
@@ -336,7 +351,35 @@ document.addEventListener("keydown",e=>{
 });
 renderLessonSel();buildSc();
 /* ---------- excel ---------- */
-let ex={queue:shuffle(EXCEL.map((q,i)=>i)),pos:0,answered:{}};
+function exDueList(){let t=localDate(0);return Object.keys(db.exSrs).map(Number).filter(i=>db.exSrs[i].due<=t)}
+function buildExQueue(){
+ let due=shuffle(exDueList());
+ let rest=shuffle(EXCEL.map((q,i)=>i).filter(i=>!due.includes(i)));
+ return due.concat(rest);
+}
+function exSrsWrong(i){db.exSrs[i]={interval:1,due:localDate(1),lapses:(db.exSrs[i]?db.exSrs[i].lapses:0)+1}}
+function exSrsCorrect(i){
+ if(!db.exSrs[i])return;
+ let steps=[1,3,7,14,30,60];
+ let cur=db.exSrs[i].interval||1;
+ let next=steps.find(x=>x>cur)||60;
+ db.exSrs[i]={interval:next,due:localDate(next),lapses:db.exSrs[i].lapses||0};
+}
+let ex={queue:buildExQueue(),pos:0,answered:{}};
+function answerEx(ok,gaveUp){
+ let qi=ex.queue[ex.pos],q=EXCEL[qi];
+ let first=ex.answered[ex.pos]===undefined;
+ if(first){
+  ex.answered[ex.pos]=ok;
+  db.exQ[qi]=db.exQ[qi]||{ok:0,ng:0};
+  if(ok){db.ex.ok++;db.exQ[qi].ok++;exSrsCorrect(qi)}
+  else{db.ex.ng++;db.exQ[qi].ng++;exSrsWrong(qi)}
+  markDay();save();
+ }
+ let head=ok?"正解！":(gaveUp?"正解は "+q.c[q.a]+(first?"（不正解として記録。明日以降、復習として先に出ます）":""):"不正解。正解は "+q.c[q.a]);
+ document.getElementById("ex-result").innerHTML='<p class="'+(ok?"ok":"ng")+'">'+head+'</p><p class="muted">'+q.ex+'</p>';
+ document.getElementById("ex-score").textContent="正解"+db.ex.ok+" / 不正解"+db.ex.ng;
+}
 function showEx(){
  let qi=ex.queue[ex.pos],q=EXCEL[qi];
  setProgress("ex",ex.pos,ex.queue.length);
@@ -345,23 +388,15 @@ function showEx(){
  document.getElementById("ex-result").innerHTML="";
  document.getElementById("ex-score").textContent="正解"+db.ex.ok+" / 不正解"+db.ex.ng;
  let div=document.getElementById("ex-choices");div.innerHTML="";
- q.c.forEach((c,i)=>{let b=document.createElement("button");b.textContent=c;b.onclick=()=>{
-   let ok=i===q.a;
-   if(ex.answered[ex.pos]===undefined){
-    ex.answered[ex.pos]=ok;
-    if(ok)db.ex.ok++;else db.ex.ng++;
-    markDay();save();
-   }
-   document.getElementById("ex-result").innerHTML='<p class="'+(ok?"ok":"ng")+'">'+(ok?"正解！":"不正解。正解は "+q.c[q.a])+'</p><p class="muted">'+q.ex+'</p>';
-   document.getElementById("ex-score").textContent="正解"+db.ex.ok+" / 不正解"+db.ex.ng;
- };div.appendChild(b)});
+ q.c.forEach((c,i)=>{let b=document.createElement("button");b.textContent=c;b.onclick=()=>answerEx(i===q.a,false);div.appendChild(b)});
 }
 document.getElementById("ex-next").onclick=()=>{
  if(ex.pos<ex.queue.length-1)ex.pos++;
- else{ex.queue=shuffle(EXCEL.map((q,i)=>i));ex.pos=0;ex.answered={}}
+ else{ex.queue=buildExQueue();ex.pos=0;ex.answered={}}
  showEx();
 };
 document.getElementById("ex-prev").onclick=()=>{if(ex.pos>0){ex.pos--;showEx()}};
+document.getElementById("ex-giveup").onclick=()=>answerEx(false,true);
 showEx();
 /* ---------- typing ---------- */
 const tyCourse=document.getElementById("ty-course");
