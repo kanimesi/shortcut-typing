@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ショートカット・タイピング練習</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111;color:#eee;font-family:sans-serif;line-height:1.6}
+.wrap{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:20px}h2{font-size:17px;margin:20px 0 8px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+button{background:#222;color:#eee;border:1px solid #555;border-radius:8px;padding:8px 14px;font-size:15px;cursor:pointer}
+button.on{background:#eee;color:#111}
+.card{background:#1a1a1a;border:1px solid #333;border-radius:12px;padding:16px;margin:12px 0}
+.q{font-size:22px;margin:12px 0;word-break:break-all}
+.big{font-size:28px}
+.ok{color:#7dd87d}.ng{color:#ff8a8a}.muted{color:#aaa;font-size:14px}
+input[type=text]{width:100%;background:#000;color:#eee;border:1px solid #555;border-radius:8px;padding:12px;font-size:18px}
+select{background:#222;color:#eee;border:1px solid #555;border-radius:8px;padding:8px;font-size:15px;max-width:100%}
+.choices{display:grid;gap:8px;margin:12px 0}.choices button{text-align:left}
+.keys{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.keys button{padding:8px 10px;font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid #333;padding:6px;text-align:left;word-break:break-all}
+.bar{height:14px;background:#4a90d9;margin:2px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+</style></head><body><div class="wrap">
+<h1>ショートカット・タイピング練習</h1>
+<nav>
+<button data-tab="sc" class="on">ショートカット</button>
+<button data-tab="ex">Excel関数</button>
+<button data-tab="ty">タイピング</button>
+<button data-tab="rec">記録</button>
+</nav>
+
+<section id="tab-sc">
+<div class="row">
+<select id="sc-cat"><option>すべて</option></select>
+<select id="sc-filter"><option value="all">全部</option><option value="weak">苦手だけ</option><option value="fav">お気に入り</option><option value="new">未習得だけ</option></select>
+<button id="sc-next">次の問題</button>
+</div>
+<div class="card">
+<div class="muted" id="sc-meta"></div>
+<div class="q" id="sc-q"></div>
+<p class="muted">実際にキーを押して回答。Winキーなどは下のキーでも入力できます。</p>
+<div class="keys" id="sc-keys"></div>
+<div class="row"><button id="sc-submit">画面キーで回答</button><button id="sc-hint">ヒント</button><button id="sc-fav">☆ お気に入り</button><button id="sc-skip">スキップ</button></div>
+<div id="sc-pressed" class="muted"></div>
+<div id="sc-result"></div>
+</div>
+</section>
+
+<section id="tab-ex" hidden>
+<div class="row"><button id="ex-next">次の問題</button><span class="muted" id="ex-score"></span></div>
+<div class="card"><div class="q" id="ex-q"></div><div class="choices" id="ex-choices"></div><div id="ex-result"></div></div>
+</section>
+
+<section id="tab-ty" hidden>
+<div class="row">
+<select id="ty-course"></select>
+<select id="ty-sec"><option value="30">30秒測定</option><option value="60">60秒測定</option><option value="0">時間なし練習</option></select>
+<button id="ty-start">スタート</button>
+</div>
+<div class="card">
+<div class="muted" id="ty-meta">スタートを押してください。日本語文はIMEでそのまま入力できます。</div>
+<div class="q" id="ty-q"></div>
+<input type="text" id="ty-input" autocomplete="off" placeholder="ここに入力">
+<div id="ty-result"></div>
+</div>
+</section>
+
+<section id="tab-rec" hidden>
+<div class="card" id="rec-body"></div>
+<div class="row"><button id="rec-reset">記録をリセット</button></div>
+</section>
+</div>
+<script>
+const SHORTCUTS=[{"cat": "Windows", "q": "コピー", "keys": ["control", "c"], "disp": "Ctrl+C"}, {"cat": "Windows", "q": "貼り付け", "keys": ["control", "v"], "disp": "Ctrl+V"}, {"cat": "Windows", "q": "切り取り", "keys": ["control", "x"], "disp": "Ctrl+X"}, {"cat": "Windows", "q": "元に戻す", "keys": ["control", "z"], "disp": "Ctrl+Z"}, {"cat": "Windows", "q": "やり直し", "keys": ["control", "y"], "disp": "Ctrl+Y"}, {"cat": "Windows", "q": "すべて選択", "keys": ["control", "a"], "disp": "Ctrl+A"}, {"cat": "Windows", "q": "保存", "keys": ["control", "s"], "disp": "Ctrl+S"}, {"cat": "Windows", "q": "検索", "keys": ["control", "f"], "disp": "Ctrl+F"}, {"cat": "Windows", "q": "印刷", "keys": ["control", "p"], "disp": "Ctrl+P"}, {"cat": "Windows", "q": "新しいウィンドウ/文書", "keys": ["control", "n"], "disp": "Ctrl+N"}, {"cat": "Windows", "q": "開く", "keys": ["control", "o"], "disp": "Ctrl+O"}, {"cat": "Windows", "q": "閉じる(タブ/文書)", "keys": ["control", "w"], "disp": "Ctrl+W"}, {"cat": "Windows", "q": "アプリ切り替え", "keys": ["alt", "tab"], "disp": "Alt+Tab"}, {"cat": "Windows", "q": "デスクトップ表示", "keys": ["meta", "d"], "disp": "Win+D"}, {"cat": "Windows", "q": "エクスプローラー", "keys": ["meta", "e"], "disp": "Win+E"}, {"cat": "Windows", "q": "画面ロック", "keys": ["meta", "l"], "disp": "Win+L"}, {"cat": "Windows", "q": "クリップボード履歴", "keys": ["meta", "v"], "disp": "Win+V"}, {"cat": "Windows", "q": "絵文字パネル", "keys": ["meta", "."], "disp": "Win+."}, {"cat": "Windows", "q": "画面の一部を切り取り", "keys": ["meta", "shift", "s"], "disp": "Win+Shift+S"}, {"cat": "Windows", "q": "タスクマネージャー", "keys": ["control", "shift", "escape"], "disp": "Ctrl+Shift+Esc"}, {"cat": "Windows", "q": "ファイル名を指定して実行", "keys": ["meta", "r"], "disp": "Win+R"}, {"cat": "Windows", "q": "設定を開く", "keys": ["meta", "i"], "disp": "Win+I"}, {"cat": "Windows", "q": "ウィンドウを左半分へ", "keys": ["meta", "arrowleft"], "disp": "Win+←"}, {"cat": "Windows", "q": "ウィンドウを右半分へ", "keys": ["meta", "arrowright"], "disp": "Win+→"}, {"cat": "Windows", "q": "ウィンドウ最大化", "keys": ["meta", "arrowup"], "disp": "Win+↑"}, {"cat": "Windows", "q": "検索を開く", "keys": ["meta", "s"], "disp": "Win+S"}, {"cat": "Windows", "q": "通知/カレンダー", "keys": ["meta", "n"], "disp": "Win+N"}, {"cat": "Windows", "q": "クイック設定", "keys": ["meta", "a"], "disp": "Win+A"}, {"cat": "Windows", "q": "名前の変更", "keys": ["f2"], "disp": "F2"}, {"cat": "Windows", "q": "更新/再読み込み", "keys": ["f5"], "disp": "F5"}, {"cat": "Windows", "q": "完全削除(ごみ箱を経由しない)", "keys": ["shift", "delete"], "disp": "Shift+Delete"}, {"cat": "Windows", "q": "プロパティ表示", "keys": ["alt", "enter"], "disp": "Alt+Enter"}, {"cat": "Excel限定", "q": "今日の日付を入力", "keys": ["control", ";"], "disp": "Ctrl+;"}, {"cat": "Excel限定", "q": "現在の時刻を入力", "keys": ["control", ":"], "disp": "Ctrl+:"}, {"cat": "Excel限定", "q": "セルの書式設定", "keys": ["control", "1"], "disp": "Ctrl+1"}, {"cat": "Excel限定", "q": "太字", "keys": ["control", "b"], "disp": "Ctrl+B"}, {"cat": "Excel限定", "q": "下線", "keys": ["control", "u"], "disp": "Ctrl+U"}, {"cat": "Excel限定", "q": "斜体", "keys": ["control", "i"], "disp": "Ctrl+I"}, {"cat": "Excel限定", "q": "下方向へコピー(フィルダウン)", "keys": ["control", "d"], "disp": "Ctrl+D"}, {"cat": "Excel限定", "q": "右方向へコピー", "keys": ["control", "r"], "disp": "Ctrl+R"}, {"cat": "Excel限定", "q": "表全体/現在の領域を選択", "keys": ["control", "shift", "*"], "disp": "Ctrl+Shift+*"}, {"cat": "Excel限定", "q": "データの末尾へ移動", "keys": ["control", "end"], "disp": "Ctrl+End"}, {"cat": "Excel限定", "q": "先頭セルA1へ移動", "keys": ["control", "home"], "disp": "Ctrl+Home"}, {"cat": "Excel限定", "q": "下端のデータまで移動", "keys": ["control", "arrowdown"], "disp": "Ctrl+↓"}, {"cat": "Excel限定", "q": "右端のデータまで移動", "keys": ["control", "arrowright"], "disp": "Ctrl+→"}, {"cat": "Excel限定", "q": "下端まで選択", "keys": ["control", "shift", "arrowdown"], "disp": "Ctrl+Shift+↓"}, {"cat": "Excel限定", "q": "行全体を選択", "keys": ["shift", " "], "disp": "Shift+Space"}, {"cat": "Excel限定", "q": "列全体を選択", "keys": ["control", " "], "disp": "Ctrl+Space"}, {"cat": "Excel限定", "q": "行/列を挿入", "keys": ["control", "shift", "+"], "disp": "Ctrl+Shift++"}, {"cat": "Excel限定", "q": "行/列を削除", "keys": ["control", "-"], "disp": "Ctrl+-"}, {"cat": "Excel限定", "q": "フィルターのオン/オフ", "keys": ["control", "shift", "l"], "disp": "Ctrl+Shift+L"}, {"cat": "Excel限定", "q": "テーブル化", "keys": ["control", "t"], "disp": "Ctrl+T"}, {"cat": "Excel限定", "q": "シート切り替え(次)", "keys": ["control", "pagedown"], "disp": "Ctrl+PageDown"}, {"cat": "Excel限定", "q": "シート切り替え(前)", "keys": ["control", "pageup"], "disp": "Ctrl+PageUp"}, {"cat": "Excel限定", "q": "数式を表示/非表示", "keys": ["control", "`"], "disp": "Ctrl+`"}, {"cat": "Excel限定", "q": "絶対参照の切り替え(F4)", "keys": ["f4"], "disp": "F4"}, {"cat": "Excel限定", "q": "直前の操作を繰り返す", "keys": ["f4"], "disp": "F4"}, {"cat": "Excel限定", "q": "セル内改行", "keys": ["alt", "enter"], "disp": "Alt+Enter"}, {"cat": "Excel限定", "q": "オートSUM", "keys": ["alt", "="], "disp": "Alt+="}, {"cat": "Excel限定", "q": "名前を付けて保存", "keys": ["f12"], "disp": "F12"}, {"cat": "Excel限定", "q": "セル編集モード", "keys": ["f2"], "disp": "F2"}, {"cat": "Excel限定", "q": "ハイパーリンク挿入", "keys": ["control", "k"], "disp": "Ctrl+K"}, {"cat": "Excel限定", "q": "置換", "keys": ["control", "h"], "disp": "Ctrl+H"}, {"cat": "Excel限定", "q": "通貨表示形式", "keys": ["control", "shift", "$"], "disp": "Ctrl+Shift+$"}, {"cat": "Excel限定", "q": "パーセント表示", "keys": ["control", "shift", "%"], "disp": "Ctrl+Shift+%"}, {"cat": "Excel限定", "q": "日付表示形式", "keys": ["control", "shift", "#"], "disp": "Ctrl+Shift+#"}, {"cat": "Excel限定", "q": "標準の表示形式", "keys": ["control", "shift", "~"], "disp": "Ctrl+Shift+~"}, {"cat": "Excel限定", "q": "コメント/メモ追加", "keys": ["shift", "f2"], "disp": "Shift+F2"}, {"cat": "Excel限定", "q": "新規シート挿入", "keys": ["shift", "f11"], "disp": "Shift+F11"}, {"cat": "Excel限定", "q": "ピボットテーブル作成の入口(Alt→N→V)", "keys": ["alt", "n"], "disp": "Alt+N"}, {"cat": "Excel限定", "q": "値貼り付け(形式を選択して貼り付け)", "keys": ["control", "alt", "v"], "disp": "Ctrl+Alt+V"}, {"cat": "ブラウザ限定", "q": "新しいタブ", "keys": ["control", "t"], "disp": "Ctrl+T"}, {"cat": "ブラウザ限定", "q": "閉じたタブを戻す", "keys": ["control", "shift", "t"], "disp": "Ctrl+Shift+T"}, {"cat": "ブラウザ限定", "q": "アドレスバーへ移動", "keys": ["control", "l"], "disp": "Ctrl+L"}, {"cat": "ブラウザ限定", "q": "タブを閉じる", "keys": ["control", "w"], "disp": "Ctrl+W"}, {"cat": "ブラウザ限定", "q": "次のタブへ", "keys": ["control", "tab"], "disp": "Ctrl+Tab"}, {"cat": "ブラウザ限定", "q": "前のタブへ", "keys": ["control", "shift", "tab"], "disp": "Ctrl+Shift+Tab"}, {"cat": "ブラウザ限定", "q": "ブックマーク追加", "keys": ["control", "d"], "disp": "Ctrl+D"}, {"cat": "ブラウザ限定", "q": "履歴を開く", "keys": ["control", "h"], "disp": "Ctrl+H"}, {"cat": "ブラウザ限定", "q": "ダウンロード一覧", "keys": ["control", "j"], "disp": "Ctrl+J"}, {"cat": "ブラウザ限定", "q": "シークレットウィンドウ", "keys": ["control", "shift", "n"], "disp": "Ctrl+Shift+N"}, {"cat": "ブラウザ限定", "q": "再読み込み", "keys": ["control", "r"], "disp": "Ctrl+R"}, {"cat": "ブラウザ限定", "q": "キャッシュ無視で再読み込み", "keys": ["control", "shift", "r"], "disp": "Ctrl+Shift+R"}, {"cat": "ブラウザ限定", "q": "拡大", "keys": ["control", "+"], "disp": "Ctrl++"}, {"cat": "ブラウザ限定", "q": "縮小", "keys": ["control", "-"], "disp": "Ctrl+-"}, {"cat": "ブラウザ限定", "q": "倍率を100%に戻す", "keys": ["control", "0"], "disp": "Ctrl+0"}, {"cat": "ブラウザ限定", "q": "ページ内検索", "keys": ["control", "f"], "disp": "Ctrl+F"}, {"cat": "ブラウザ限定", "q": "次の検索結果へ", "keys": ["control", "g"], "disp": "Ctrl+G"}, {"cat": "ブラウザ限定", "q": "リンクを新しいタブで開く(キー)", "keys": ["control", "enter"], "disp": "Ctrl+Enter"}, {"cat": "ブラウザ限定", "q": "1番目のタブへ", "keys": ["control", "1"], "disp": "Ctrl+1"}, {"cat": "ブラウザ限定", "q": "最後のタブへ", "keys": ["control", "9"], "disp": "Ctrl+9"}, {"cat": "ブラウザ限定", "q": "開発者ツール", "keys": ["control", "shift", "i"], "disp": "Ctrl+Shift+I"}, {"cat": "ブラウザ限定", "q": "ブックマークバー表示切替", "keys": ["control", "shift", "b"], "disp": "Ctrl+Shift+B"}, {"cat": "ブラウザ限定", "q": "全画面表示", "keys": ["f11"], "disp": "F11"}, {"cat": "ブラウザ限定", "q": "アドレスバーへ(F6)", "keys": ["f6"], "disp": "F6"}, {"cat": "ブラウザ限定", "q": "ページのソース表示", "keys": ["control", "u"], "disp": "Ctrl+U"}, {"cat": "Outlook", "q": "新しいメール", "keys": ["control", "n"], "disp": "Ctrl+N"}, {"cat": "Outlook", "q": "メール送信", "keys": ["control", "enter"], "disp": "Ctrl+Enter"}, {"cat": "Outlook", "q": "返信", "keys": ["control", "r"], "disp": "Ctrl+R"}, {"cat": "Outlook", "q": "全員に返信", "keys": ["control", "shift", "r"], "disp": "Ctrl+Shift+R"}, {"cat": "Outlook", "q": "転送", "keys": ["control", "f"], "disp": "Ctrl+F"}, {"cat": "Outlook", "q": "受信トレイへ", "keys": ["control", "shift", "i"], "disp": "Ctrl+Shift+I"}, {"cat": "Outlook", "q": "送信トレイへ", "keys": ["control", "shift", "o"], "disp": "Ctrl+Shift+O"}, {"cat": "Outlook", "q": "メールへ移動", "keys": ["control", "1"], "disp": "Ctrl+1"}, {"cat": "Outlook", "q": "予定表へ移動", "keys": ["control", "2"], "disp": "Ctrl+2"}, {"cat": "Outlook", "q": "連絡先へ移動", "keys": ["control", "3"], "disp": "Ctrl+3"}, {"cat": "Outlook", "q": "タスクへ移動", "keys": ["control", "4"], "disp": "Ctrl+4"}, {"cat": "Outlook", "q": "新しい予定", "keys": ["control", "shift", "a"], "disp": "Ctrl+Shift+A"}, {"cat": "Outlook", "q": "新しい連絡先", "keys": ["control", "shift", "c"], "disp": "Ctrl+Shift+C"}, {"cat": "Outlook", "q": "新しいタスク", "keys": ["control", "shift", "k"], "disp": "Ctrl+Shift+K"}, {"cat": "Outlook", "q": "既読にする", "keys": ["control", "q"], "disp": "Ctrl+Q"}, {"cat": "Outlook", "q": "未読にする", "keys": ["control", "u"], "disp": "Ctrl+U"}, {"cat": "Outlook", "q": "検索ボックスへ", "keys": ["control", "e"], "disp": "Ctrl+E"}, {"cat": "Outlook", "q": "高度な検索", "keys": ["control", "shift", "f"], "disp": "Ctrl+Shift+F"}, {"cat": "Outlook", "q": "フラグを付ける", "keys": ["control", "shift", "g"], "disp": "Ctrl+Shift+G"}, {"cat": "Outlook", "q": "下書き保存", "keys": ["control", "s"], "disp": "Ctrl+S"}, {"cat": "Word", "q": "太字", "keys": ["control", "b"], "disp": "Ctrl+B"}, {"cat": "Word", "q": "斜体", "keys": ["control", "i"], "disp": "Ctrl+I"}, {"cat": "Word", "q": "下線", "keys": ["control", "u"], "disp": "Ctrl+U"}, {"cat": "Word", "q": "中央揃え", "keys": ["control", "e"], "disp": "Ctrl+E"}, {"cat": "Word", "q": "左揃え", "keys": ["control", "l"], "disp": "Ctrl+L"}, {"cat": "Word", "q": "右揃え", "keys": ["control", "r"], "disp": "Ctrl+R"}, {"cat": "Word", "q": "両端揃え", "keys": ["control", "j"], "disp": "Ctrl+J"}, {"cat": "Word", "q": "フォントサイズを大きく", "keys": ["control", "shift", ">"], "disp": "Ctrl+Shift+>"}, {"cat": "Word", "q": "フォントサイズを小さく", "keys": ["control", "shift", "<"], "disp": "Ctrl+Shift+<"}, {"cat": "Word", "q": "改ページ", "keys": ["control", "enter"], "disp": "Ctrl+Enter"}, {"cat": "Word", "q": "ハイパーリンク", "keys": ["control", "k"], "disp": "Ctrl+K"}, {"cat": "Word", "q": "置換", "keys": ["control", "h"], "disp": "Ctrl+H"}, {"cat": "Word", "q": "見出し1スタイル", "keys": ["control", "alt", "1"], "disp": "Ctrl+Alt+1"}, {"cat": "Word", "q": "見出し2スタイル", "keys": ["control", "alt", "2"], "disp": "Ctrl+Alt+2"}, {"cat": "Word", "q": "標準スタイル", "keys": ["control", "shift", "n"], "disp": "Ctrl+Shift+N"}, {"cat": "Word", "q": "書式のコピー", "keys": ["control", "shift", "c"], "disp": "Ctrl+Shift+C"}, {"cat": "Word", "q": "書式の貼り付け", "keys": ["control", "shift", "v"], "disp": "Ctrl+Shift+V"}, {"cat": "Word", "q": "単語数を数える", "keys": ["control", "shift", "g"], "disp": "Ctrl+Shift+G"}, {"cat": "Word", "q": "スペルチェック", "keys": ["f7"], "disp": "F7"}, {"cat": "Word", "q": "類義語辞典", "keys": ["shift", "f7"], "disp": "Shift+F7"}, {"cat": "文字編集", "q": "単語単位で右へ移動", "keys": ["control", "arrowright"], "disp": "Ctrl+→"}, {"cat": "文字編集", "q": "単語単位で左へ移動", "keys": ["control", "arrowleft"], "disp": "Ctrl+←"}, {"cat": "文字編集", "q": "単語単位で選択(右)", "keys": ["control", "shift", "arrowright"], "disp": "Ctrl+Shift+→"}, {"cat": "文字編集", "q": "行頭へ", "keys": ["home"], "disp": "Home"}, {"cat": "文字編集", "q": "行末へ", "keys": ["end"], "disp": "End"}, {"cat": "文字編集", "q": "行頭まで選択", "keys": ["shift", "home"], "disp": "Shift+Home"}, {"cat": "文字編集", "q": "行末まで選択", "keys": ["shift", "end"], "disp": "Shift+End"}, {"cat": "文字編集", "q": "文書の先頭へ", "keys": ["control", "home"], "disp": "Ctrl+Home"}, {"cat": "文字編集", "q": "文書の末尾へ", "keys": ["control", "end"], "disp": "Ctrl+End"}, {"cat": "文字編集", "q": "次の単語を削除", "keys": ["control", "delete"], "disp": "Ctrl+Delete"}, {"cat": "文字編集", "q": "前の単語を削除", "keys": ["control", "backspace"], "disp": "Ctrl+Backspace"}, {"cat": "文字編集", "q": "大文字/小文字切り替え(Word)", "keys": ["shift", "f3"], "disp": "Shift+F3"}, {"cat": "文字編集", "q": "改行せず段落内改行", "keys": ["shift", "enter"], "disp": "Shift+Enter"}, {"cat": "文字編集", "q": "すべて選択", "keys": ["control", "a"], "disp": "Ctrl+A"}, {"cat": "文字編集", "q": "検索", "keys": ["control", "f"], "disp": "Ctrl+F"}];
+const EXCEL=[{"q": "条件に合うセルの合計を求める関数は？", "c": ["SUMIF", "COUNTIF", "AVERAGEIF", "SUMPRODUCT"], "a": 0, "ex": "SUMIFは条件に合う値だけ合計。複数条件はSUMIFS。"}, {"q": "複数条件で合計する関数は？", "c": ["SUMIF", "SUMIFS", "DSUM", "SUBTOTAL"], "a": 1, "ex": "SUMIFS(合計範囲,条件範囲1,条件1,...)で複数条件。"}, {"q": "条件に合うセルの個数を数える関数は？", "c": ["SUMIF", "COUNTIF", "COUNTA", "COUNTBLANK"], "a": 1, "ex": "COUNTIF。複数条件はCOUNTIFS。"}, {"q": "空白でないセルの個数は？", "c": ["COUNT", "COUNTA", "COUNTBLANK", "LEN"], "a": 1, "ex": "COUNTAは文字列も数える。COUNTは数値のみ。"}, {"q": "表を縦方向に検索して値を返す定番関数は？", "c": ["HLOOKUP", "VLOOKUP", "INDEX", "MATCH"], "a": 1, "ex": "VLOOKUP(検索値,範囲,列番号,FALSE)。"}, {"q": "VLOOKUPの後継で左方向検索もできる関数は？", "c": ["XLOOKUP", "LOOKUP", "CHOOSE", "OFFSET"], "a": 0, "ex": "XLOOKUPは戻り範囲を自由に指定でき、見つからない場合の値も指定可。"}, {"q": "行列の交点の値を返す関数は？", "c": ["MATCH", "INDEX", "ROW", "COLUMN"], "a": 1, "ex": "INDEX(範囲,行,列)。MATCHと組み合わせるのが定番。"}, {"q": "検索値が範囲の何番目か返す関数は？", "c": ["INDEX", "MATCH", "FIND", "SEARCH"], "a": 1, "ex": "MATCH(検索値,範囲,0)で位置を取得。"}, {"q": "エラー時に代わりの値を返す関数は？", "c": ["IFERROR", "ISERROR", "IFNA", "ERROR"], "a": 0, "ex": "IFERROR(値,エラーの場合)。#N/AだけならIFNA。"}, {"q": "条件で値を切り替える関数は？", "c": ["SWITCH", "IF", "IFS", "CHOOSE"], "a": 1, "ex": "IF(条件,真,偽)。複数条件はIFSやAND/ORと組み合わせ。"}, {"q": "複数条件を順に判定する関数は？", "c": ["IF", "IFS", "AND", "OR"], "a": 1, "ex": "IFS(条件1,値1,条件2,値2...)でネスト不要。"}, {"q": "すべての条件が真か判定するのは？", "c": ["OR", "AND", "NOT", "XOR"], "a": 1, "ex": "ANDは全て真でTRUE。"}, {"q": "いずれかの条件が真か判定するのは？", "c": ["AND", "OR", "NOT", "TRUE"], "a": 1, "ex": "ORは1つでも真ならTRUE。"}, {"q": "四捨五入する関数は？", "c": ["ROUND", "ROUNDUP", "ROUNDDOWN", "INT"], "a": 0, "ex": "ROUND(数値,桁数)。"}, {"q": "切り上げる関数は？", "c": ["ROUND", "CEILING", "ROUNDUP", "MROUND"], "a": 2, "ex": "ROUNDUP。金額の消費税計算などで使う。"}, {"q": "切り捨てる関数は？", "c": ["ROUNDDOWN", "FLOOR", "TRUNC", "INT"], "a": 0, "ex": "ROUNDDOWN。TRUNCも切り捨て。"}, {"q": "消費税10%込み金額を切り捨てで出す式は？(A1が税抜)", "c": ["=A1*1.1", "=ROUNDDOWN(A1*1.1,0)", "=ROUND(A1*0.1,0)", "=A1+A1/10"], "a": 1, "ex": "税込にしてから円未満切り捨て。"}, {"q": "今日の日付を返す関数は？", "c": ["NOW", "TODAY", "DATE", "DAY"], "a": 1, "ex": "TODAY()は日付のみ、NOW()は時刻付き。"}, {"q": "現在の日時を返す関数は？", "c": ["TODAY", "NOW", "TIME", "HOUR"], "a": 1, "ex": "NOW()。"}, {"q": "年月日から日付を作る関数は？", "c": ["DATE", "DATEDIF", "EDATE", "EOMONTH"], "a": 0, "ex": "DATE(年,月,日)。"}, {"q": "月末日を求める関数は？", "c": ["EDATE", "EOMONTH", "DAY", "DATE"], "a": 1, "ex": "EOMONTH(開始日,月数)。0で当月末。"}, {"q": "数か月後の日付を求める関数は？", "c": ["EOMONTH", "EDATE", "DATE", "YEARFRAC"], "a": 1, "ex": "EDATE(開始日,月数)。"}, {"q": "2つの日付の差(年/月/日)を出す関数は？", "c": ["DATEDIF", "DAYS", "NETWORKDAYS", "YEARFRAC"], "a": 0, "ex": "DATEDIF(開始,終了,\"Y\"など)。"}, {"q": "営業日数を数える関数は？", "c": ["DAYS", "NETWORKDAYS", "WORKDAY", "WEEKDAY"], "a": 1, "ex": "NETWORKDAYS(開始,終了,祝日)。"}, {"q": "営業日で何日後か求める関数は？", "c": ["WORKDAY", "NETWORKDAYS", "EDATE", "DATE"], "a": 0, "ex": "WORKDAY(開始,日数,祝日)。支払期限計算に便利。"}, {"q": "曜日番号を返す関数は？", "c": ["WEEKDAY", "WEEKNUM", "DAY", "TEXT"], "a": 0, "ex": "WEEKDAY(日付,2)で月=1〜日=7。"}, {"q": "文字列の文字数を返す関数は？", "c": ["LEN", "LEFT", "MID", "FIND"], "a": 0, "ex": "LEN。全角半角問わず文字数。"}, {"q": "左からn文字取り出す関数は？", "c": ["RIGHT", "LEFT", "MID", "TRIM"], "a": 1, "ex": "LEFT(文字列,文字数)。"}, {"q": "途中から文字を取り出す関数は？", "c": ["MID", "LEFT", "RIGHT", "SUBSTITUTE"], "a": 0, "ex": "MID(文字列,開始位置,文字数)。"}, {"q": "文字列を置き換える関数は？", "c": ["REPLACE", "SUBSTITUTE", "TRIM", "CLEAN"], "a": 1, "ex": "SUBSTITUTE(文字列,検索,置換)。"}, {"q": "余分な空白を取り除く関数は？", "c": ["TRIM", "CLEAN", "SUBSTITUTE", "PROPER"], "a": 0, "ex": "TRIMは前後と連続空白を整理。"}, {"q": "数値を文字列に書式付きで変換するのは？", "c": ["VALUE", "TEXT", "FIXED", "DOLLAR"], "a": 1, "ex": "TEXT(数値,\"yyyy/mm/dd\"など)。"}, {"q": "文字列を数値に変換するのは？", "c": ["TEXT", "VALUE", "NUMBERVALUE", "INT"], "a": 1, "ex": "VALUE。CSV取り込み後の変換に。"}, {"q": "最大値を返す関数は？", "c": ["MAX", "LARGE", "MAXIFS", "TOP"], "a": 0, "ex": "MAX。条件付きはMAXIFS。"}, {"q": "条件付き最大値は？", "c": ["MAX", "MAXIFS", "LARGE", "AGGREGATE"], "a": 1, "ex": "MAXIFS(最大範囲,条件範囲,条件)。"}, {"q": "n番目に大きい値は？", "c": ["MAX", "LARGE", "RANK", "PERCENTILE"], "a": 1, "ex": "LARGE(範囲,n)。"}, {"q": "順位を付ける関数は？", "c": ["RANK.EQ", "LARGE", "COUNTIF", "SORT"], "a": 0, "ex": "RANK.EQ(数値,範囲)。"}, {"q": "平均を求める関数は？", "c": ["MEDIAN", "AVERAGE", "MODE", "MEAN"], "a": 1, "ex": "AVERAGE。条件付きはAVERAGEIF(S)。"}, {"q": "中央値は？", "c": ["AVERAGE", "MEDIAN", "MODE.SNGL", "QUARTILE"], "a": 1, "ex": "MEDIAN。"}, {"q": "重複を取り除いて一覧化する関数は？", "c": ["UNIQUE", "FILTER", "SORT", "DISTINCT"], "a": 0, "ex": "UNIQUE(範囲)。Microsoft 365。"}, {"q": "条件で抽出する関数は？", "c": ["FILTER", "SORT", "UNIQUE", "QUERY"], "a": 0, "ex": "FILTER(範囲,条件)。"}, {"q": "並べ替える関数は？", "c": ["SORT", "FILTER", "RANK.EQ", "ORDER"], "a": 0, "ex": "SORT(範囲,列,順序)。"}, {"q": "文字列を区切りで分割する関数は？", "c": ["TEXTSPLIT", "SPLIT", "TEXTJOIN", "CONCAT"], "a": 0, "ex": "TEXTSPLIT(文字列,区切り)。365。"}, {"q": "文字列を区切り付きで結合するのは？", "c": ["CONCAT", "TEXTJOIN", "JOIN", "&のみ"], "a": 1, "ex": "TEXTJOIN(区切り,空白無視,範囲)。"}, {"q": "複数の文字列を結合するのは？", "c": ["CONCAT", "TEXTJOIN", "MERGE", "APPEND"], "a": 0, "ex": "CONCAT(範囲)。"}, {"q": "範囲の合計×合計など積和を求めるのは？", "c": ["SUMPRODUCT", "PRODUCT", "SUMSQ", "MMULT"], "a": 0, "ex": "SUMPRODUCT。条件付き集計の応用にも。"}, {"q": "表示されているセルだけ合計するのは？", "c": ["SUM", "SUBTOTAL", "AGGREGATE", "SUMIF"], "a": 1, "ex": "SUBTOTAL(109,範囲)で非表示を除外。"}, {"q": "ピボット集計値を取り出す関数は？", "c": ["GETPIVOTDATA", "PIVOT", "INDEX", "XLOOKUP"], "a": 0, "ex": "GETPIVOTDATA。"}, {"q": "セルの行番号を返すのは？", "c": ["ROW", "COLUMN", "ROWS", "ADDRESS"], "a": 0, "ex": "ROW()。連番作成に使う。"}, {"q": "連続番号を作る365関数は？", "c": ["SEQUENCE", "ROW", "RANDARRAY", "SERIES"], "a": 0, "ex": "SEQUENCE(行数)。"}, {"q": "乱数を返す関数は？", "c": ["RAND", "RANDBETWEEN", "RANDOM", "SEQUENCE"], "a": 0, "ex": "RAND()は0以上1未満。整数はRANDBETWEEN。"}, {"q": "指定範囲の整数乱数は？", "c": ["RAND", "RANDBETWEEN", "INT", "ROUND"], "a": 1, "ex": "RANDBETWEEN(最小,最大)。"}, {"q": "値がエラーか判定するのは？", "c": ["ISERROR", "IFERROR", "ISNA", "ISERR"], "a": 0, "ex": "ISERROR。#N/AだけはISNA。"}, {"q": "値が空白か判定するのは？", "c": ["ISBLANK", "ISEMPTY", "ISNULL", "COUNTBLANK"], "a": 0, "ex": "ISBLANK。"}, {"q": "数値かどうか判定するのは？", "c": ["ISNUMBER", "ISTEXT", "ISVALUE", "TYPE"], "a": 0, "ex": "ISNUMBER。"}, {"q": "絶対値を返すのは？", "c": ["ABS", "SIGN", "MOD", "INT"], "a": 0, "ex": "ABS。差額の絶対値など。"}, {"q": "割り算の余りは？", "c": ["MOD", "QUOTIENT", "DIV", "REMAINDER"], "a": 0, "ex": "MOD(数値,除数)。偶数判定にも。"}, {"q": "累計を出す基本式は？(B列に金額、C2から累計)", "c": ["=SUM($B$2:B2)", "=SUM(B:B)", "=B2+C1のみ固定", "=SUBTOTAL(9,B2)"], "a": 0, "ex": "開始を固定したSUMで下へコピー。"}, {"q": "前年比を出す式は？(当期B2、前期C2)", "c": ["=B2/C2-1", "=B2-C2", "=C2/B2", "=(B2-C2)/B2"], "a": 0, "ex": "当期/前期-1、表示は%。"}, {"q": "構成比を出す式は？(項目B2、合計B10)", "c": ["=B2/$B$10", "=B2/B10を固定なし", "=B10/B2", "=SUM(B2:B10)"], "a": 0, "ex": "合計セルを絶対参照で固定。"}];
+const TYPING={"日本語文": ["今日は良い天気ですね。", "請求書をメールで送付いたしました。", "会議は午後三時から始まります。", "売上高は前年より増加しました。", "ご確認のほどよろしくお願いいたします。", "領収書を添付しております。", "月次決算の資料を作成しました。", "お支払いは月末までにお願いします。", "新しい担当者が決まりました。", "資料の修正が完了しました。"], "数字・金額": ["1,234,567", "2026/12/30", "¥98,000", "3.14159", "080-1234-5678", "1,000,000,000", "2027-01-18", "45,600", "12,345.67", "9,876,543"], "Excelの式": ["=SUM(A1:A10)", "=SUMIFS(C:C,A:A,\"営業部\")", "=XLOOKUP(A2,商品表!A:A,商品表!B:B)", "=IFERROR(VLOOKUP(A2,表,2,FALSE),\"-\")", "=ROUND(A1*1.1,0)", "=COUNTIFS(A:A,\">=2026/1/1\")", "=TEXT(TODAY(),\"yyyy/mm/dd\")", "=INDEX(B:B,MATCH(A2,A:A,0))", "=AVERAGEIF(A:A,\"経理\",B:B)", "=EOMONTH(A1,0)"], "仕事の文章(ローマ字)": ["otsukaresama desu", "seikyuusho wo okurimashita", "kakunin onegaishimasu", "kaigi ha ashita desu", "shiryou wo tenpu shimasu", "arigatou gozaimasu", "yoroshiku onegaishimasu", "getsumatsu made ni shiharai kudasai", "ryoushuusho wo hakkou shimasu", "tantousha ga kawarimashita"], "英語メール": ["Thank you for your email.", "Please find the attached file.", "I will check and get back to you.", "The meeting starts at three.", "Best regards,", "Could you confirm the amount?", "The invoice is due at month end.", "Let me know if you have questions.", "We have received your payment.", "Please review the document."]};
+const LS="shortcut-typing-v1";
+let db=JSON.parse(localStorage.getItem(LS)||"{}");
+db.sc=db.sc||{};db.fav=db.fav||{};db.ty=db.ty||[];db.days=db.days||{};db.ex=db.ex||{ok:0,ng:0};
+function save(){localStorage.setItem(LS,JSON.stringify(db))}
+function today(){return new Date().toISOString().slice(0,10)}
+function markDay(){db.days[today()]=(db.days[today()]||0)+1;save()}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+ document.querySelectorAll("nav button").forEach(x=>x.classList.remove("on"));b.classList.add("on");
+ ["sc","ex","ty","rec"].forEach(t=>document.getElementById("tab-"+t).hidden=t!==b.dataset.tab);
+ if(b.dataset.tab==="rec")renderRec();
+});
+/* shortcut */
+const cats=[...new Set(SHORTCUTS.map(s=>s.cat))];
+const catSel=document.getElementById("sc-cat");
+cats.forEach(c=>{let o=document.createElement("option");o.textContent=c;catSel.appendChild(o)});
+let cur=null,pressed=new Set(),screenKeys=new Set();
+const keyNames=["Control","Shift","Alt","Win","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z","1","2","3","4","5","6","7","8","9","0","Enter","Tab","Esc","F2","F4","F5","F7","F11","F12","←","→","↑","↓","Home","End","Delete","Backspace","Space","; ",":",".","+","-","=","`","*","$","%","#","~","<",">","PageUp","PageDown"];
+const normMap={"win":"meta","esc":"escape","space":" ","←":"arrowleft","→":"arrowright","↑":"arrowup","↓":"arrowdown",";":";"};
+function norm(k){k=k.toLowerCase();return normMap[k]||k}
+const keysDiv=document.getElementById("sc-keys");
+keyNames.forEach(k=>{let b=document.createElement("button");b.textContent=k.trim();b.onclick=()=>{let n=norm(k.trim());screenKeys.has(n)?screenKeys.delete(n):screenKeys.add(n);b.classList.toggle("on");showPressed()};keysDiv.appendChild(b)});
+function showPressed(){document.getElementById("sc-pressed").textContent="入力中: "+[...screenKeys].join(" + ")}
+function pool(){
+ let cat=catSel.value,f=document.getElementById("sc-filter").value;
+ return SHORTCUTS.filter((s,i)=>{
+  if(cat!=="すべて"&&s.cat!==cat)return false;
+  let st=db.sc[i]||{ok:0,ng:0};
+  if(f==="weak")return st.ng>0&&st.ng>=st.ok;
+  if(f==="fav")return !!db.fav[i];
+  if(f==="new")return st.ok===0;
+  return true;
+ }).map(s=>SHORTCUTS.indexOf(s));
+}
+function nextSc(){
+ let p=pool();
+ document.getElementById("sc-result").innerHTML="";screenKeys.clear();
+ document.querySelectorAll("#sc-keys button").forEach(b=>b.classList.remove("on"));showPressed();
+ if(!p.length){document.getElementById("sc-q").textContent="対象の問題がありません";cur=null;return}
+ cur=p[Math.floor(Math.random()*p.length)];
+ let s=SHORTCUTS[cur],st=db.sc[cur]||{ok:0,ng:0};
+ document.getElementById("sc-meta").textContent=s.cat+" / 正解"+st.ok+" 不正解"+st.ng;
+ document.getElementById("sc-q").textContent=s.q;
+ document.getElementById("sc-fav").textContent=db.fav[cur]?"★ お気に入り":"☆ お気に入り";
+}
+function judgeSc(got){
+ if(cur===null)return;
+ let want=SHORTCUTS[cur].keys.map(k=>k.toLowerCase());
+ let ok=got.length===want.length&&want.every(k=>got.includes(k));
+ db.sc[cur]=db.sc[cur]||{ok:0,ng:0};
+ if(ok)db.sc[cur].ok++;else db.sc[cur].ng++;
+ markDay();save();
+ document.getElementById("sc-result").innerHTML=ok
+  ?'<p class="ok big">正解！ '+SHORTCUTS[cur].disp+'</p>'
+  :'<p class="ng">不正解。正解は <b>'+SHORTCUTS[cur].disp+'</b></p>';
+ if(ok)setTimeout(nextSc,700);
+}
+document.getElementById("sc-next").onclick=nextSc;
+document.getElementById("sc-skip").onclick=nextSc;
+catSel.onchange=nextSc;document.getElementById("sc-filter").onchange=nextSc;
+document.getElementById("sc-hint").onclick=()=>{if(cur!==null)document.getElementById("sc-result").innerHTML='<p class="muted">ヒント: '+SHORTCUTS[cur].disp.split("+")[0]+' + …（'+SHORTCUTS[cur].keys.length+'キー）</p>'};
+document.getElementById("sc-fav").onclick=()=>{if(cur===null)return;db.fav[cur]=!db.fav[cur];save();nextScKeep()};
+function nextScKeep(){document.getElementById("sc-fav").textContent=db.fav[cur]?"★ お気に入り":"☆ お気に入り"}
+document.getElementById("sc-submit").onclick=()=>judgeSc([...screenKeys]);
+document.addEventListener("keydown",e=>{
+ if(document.getElementById("tab-sc").hidden)return;
+ if(e.target.tagName==="INPUT"||e.target.tagName==="SELECT")return;
+ let k=e.key.toLowerCase();
+ if(["control","shift","alt","meta"].includes(k))return;
+ e.preventDefault();
+ let got=[k];
+ if(e.ctrlKey)got.push("control");if(e.shiftKey)got.push("shift");
+ if(e.altKey)got.push("alt");if(e.metaKey)got.push("meta");
+ judgeSc(got);
+});
+nextSc();
+/* excel */
+let exCur=null;
+function nextEx(){
+ exCur=Math.floor(Math.random()*EXCEL.length);
+ let q=EXCEL[exCur];
+ document.getElementById("ex-q").textContent=q.q;
+ document.getElementById("ex-result").innerHTML="";
+ document.getElementById("ex-score").textContent="正解"+db.ex.ok+" / 不正解"+db.ex.ng;
+ let div=document.getElementById("ex-choices");div.innerHTML="";
+ q.c.forEach((c,i)=>{let b=document.createElement("button");b.textContent=c;b.onclick=()=>{
+   let ok=i===q.a;if(ok)db.ex.ok++;else db.ex.ng++;markDay();save();
+   document.getElementById("ex-result").innerHTML='<p class="'+(ok?"ok":"ng")+'">'+(ok?"正解！":"不正解。正解は "+q.c[q.a])+'</p><p class="muted">'+q.ex+'</p>';
+   document.getElementById("ex-score").textContent="正解"+db.ex.ok+" / 不正解"+db.ex.ng;
+ };div.appendChild(b)});
+}
+document.getElementById("ex-next").onclick=nextEx;nextEx();
+/* typing */
+const tyCourse=document.getElementById("ty-course");
+Object.keys(TYPING).forEach(c=>{let o=document.createElement("option");o.textContent=c;tyCourse.appendChild(o)});
+let ty={on:false,end:0,chars:0,correct:0,total:0,idx:0,list:[],timer:null};
+function tyNext(){
+ let list=TYPING[tyCourse.value];
+ document.getElementById("ty-q").textContent=list[Math.floor(Math.random()*list.length)];
+ let inp=document.getElementById("ty-input");inp.value="";inp.focus();
+}
+document.getElementById("ty-start").onclick=()=>{
+ let sec=+document.getElementById("ty-sec").value;
+ ty={on:true,end:Date.now()+sec*1000,chars:0,correct:0,total:0,sec:sec};
+ document.getElementById("ty-result").innerHTML="";
+ tyNext();clearInterval(ty.timer);
+ if(sec>0){ty.timer=setInterval(()=>{
+   let left=Math.max(0,Math.ceil((ty.end-Date.now())/1000));
+   let rate=ty.chars?Math.round(ty.chars/((sec-left)||1)*60):0;
+   document.getElementById("ty-meta").textContent="残り"+left+"秒 / 現在 "+rate+"文字/分";
+   if(left<=0)finishTy();
+ },250)}else document.getElementById("ty-meta").textContent="練習中（時間なし）";
+};
+function finishTy(){
+ clearInterval(ty.timer);ty.on=false;
+ let rate=ty.sec?Math.round(ty.chars/ty.sec*60):0;
+ let acc=ty.total?Math.round(ty.correct/ty.total*100):100;
+ document.getElementById("ty-meta").textContent="終了";
+ document.getElementById("ty-result").innerHTML='<p class="big">'+rate+'文字/分</p><p>正確率 '+acc+'% / 入力 '+ty.chars+'文字</p>';
+ if(ty.sec>0){db.ty.push({d:today(),rate:rate,acc:acc,course:tyCourse.value});markDay();save()}
+}
+document.getElementById("ty-input").addEventListener("input",e=>{
+ if(!ty.on)return;
+ let target=document.getElementById("ty-q").textContent;
+ if(e.target.value===target){
+   ty.chars+=target.length;ty.correct+=target.length;ty.total+=target.length;
+   tyNext();
+ }
+});
+document.getElementById("ty-input").addEventListener("keydown",e=>{
+ if(ty.on&&e.key.length===1)ty.total++;
+});
+/* records */
+function streak(){
+ let n=0,d=new Date();
+ while(true){let k=d.toISOString().slice(0,10);if(db.days[k]){n++;d.setDate(d.getDate()-1)}else break}
+ return n;
+}
+function renderRec(){
+ let weak=SHORTCUTS.map((s,i)=>({s,st:db.sc[i]||{ok:0,ng:0}})).filter(x=>x.st.ng>0).sort((a,b)=>b.st.ng-a.st.ng).slice(0,15);
+ let mastered=Object.values(db.sc).filter(x=>x.ok>0).length;
+ let html="<h2>記録</h2><p>連続日数: "+streak()+"日 / 習得したショートカット: "+mastered+" / "+SHORTCUTS.length+"問</p>";
+ html+="<p>Excel関数: 正解"+db.ex.ok+" 不正解"+db.ex.ng+"</p>";
+ html+="<h2>苦手リスト</h2>";
+ html+=weak.length?"<table><tr><th>操作</th><th>キー</th><th>×</th></tr>"+weak.map(x=>"<tr><td>"+x.s.q+"</td><td>"+x.s.disp+"</td><td>"+x.st.ng+"</td></tr>").join("")+"</table>":"<p class='muted'>まだありません</p>";
+ html+="<h2>タイピング速度推移</h2>";
+ let recent=db.ty.slice(-10);
+ html+=recent.length?recent.map(t=>"<div class='muted'>"+t.d+" "+t.course+" "+t.rate+"文字/分 正確率"+t.acc+"%</div><div class='bar' style='width:"+Math.min(100,t.rate/3)+"%'></div>").join(""):"<p class='muted'>まだありません</p>";
+ document.getElementById("rec-body").innerHTML=html;
+}
+document.getElementById("rec-reset").onclick=()=>{if(confirm("記録をすべて消しますか？")){db={sc:{},fav:{},ty:[],days:{},ex:{ok:0,ng:0}};save();renderRec();nextSc();nextEx()}};
+</script></body></html>
