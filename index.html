@@ -6,17 +6,17 @@
 *{box-sizing:border-box}body{margin:0;background:#111;color:#eee;font-family:sans-serif;line-height:1.6}
 .wrap{max-width:760px;margin:0 auto;padding:16px}
 h1{font-size:20px}h2{font-size:17px;margin:20px 0 8px}
-nav{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
-button{background:#222;color:#eee;border:1px solid #555;border-radius:8px;padding:8px 14px;font-size:15px;cursor:pointer}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;position:sticky;top:0;background:#111;padding:8px 0;z-index:10}nav button{flex:1 1 auto}
+button{background:#222;color:#eee;border:1px solid #555;border-radius:8px;padding:12px 16px;font-size:16px;cursor:pointer;min-height:48px}button:active{background:#333}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #4a90d9;outline-offset:2px}.primary{background:#eee;color:#111;font-weight:bold}label{font-size:14px;color:#aaa}
 button.on{background:#eee;color:#111}button:disabled{opacity:.4;cursor:default}
 .card{background:#1a1a1a;border:1px solid #333;border-radius:12px;padding:16px;margin:12px 0}
-.q{font-size:22px;margin:12px 0;word-break:break-all}
+.q{font-size:24px;margin:12px 0;word-break:break-all}.keybig{font-size:32px;font-weight:bold;margin:8px 0;word-break:break-all}.learn dt{color:#aaa;font-size:14px;margin-top:14px}.learn dd{margin:2px 0 0;font-size:17px}details{margin:10px 0}summary{cursor:pointer;padding:12px 0;color:#aaa}
 .big{font-size:28px}
 .ok{color:#7dd87d}.ng{color:#ff8a8a}.muted{color:#aaa;font-size:14px}
 input[type=text]{width:100%;background:#000;color:#eee;border:1px solid #555;border-radius:8px;padding:12px;font-size:18px}
-select{background:#222;color:#eee;border:1px solid #555;border-radius:8px;padding:8px;font-size:15px;max-width:100%}
-.choices{display:grid;gap:8px;margin:12px 0}.choices button{text-align:left}
-.keys{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.keys button{padding:8px 10px;font-size:14px}
+select{background:#222;color:#eee;border:1px solid #555;border-radius:8px;padding:12px;font-size:16px;max-width:100%;min-height:48px}
+.choices{display:grid;gap:8px;margin:12px 0}.choices button{text-align:left;padding:16px;font-size:17px}
+.keys{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.keys button{padding:10px 12px;font-size:15px;min-height:44px;min-width:44px}
 table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid #333;padding:6px;text-align:left;word-break:break-all}
 .bar{height:14px;background:#4a90d9;margin:2px 0}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
@@ -25,35 +25,58 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px
 .navrow{display:flex;gap:8px;align-items:center;margin:10px 0}
 .navrow .spacer{flex:1}
 .badge{display:inline-block;background:#333;border-radius:10px;padding:1px 10px;font-size:13px}
+@media(max-width:520px){.wrap{padding:12px}h1{font-size:18px}.q{font-size:21px}.keybig{font-size:27px}nav button{padding:12px 6px;font-size:15px}.navrow button{flex:1}}
 </style></head><body><div class="wrap">
 <h1>ショートカット・タイピング練習</h1>
 <nav>
-<button data-tab="sc" class="on">ショートカット</button>
+<button data-tab="learn" class="on">学ぶ</button>
+<button data-tab="sc">ショートカット</button>
 <button data-tab="ex">Excel関数</button>
 <button data-tab="ty">タイピング</button>
 <button data-tab="rec">記録</button>
 </nav>
 
-<section id="tab-sc">
+<section id="tab-learn">
+<p class="muted">まず読んで覚えて、そのまま練習へ。1枚ずつ進められます。</p>
 <div class="row">
-<select id="sc-mode">
+<label>種類 <select id="learn-type"><option value="sc">ショートカット</option><option value="ex">Excel関数</option></select></label>
+<label>範囲 <select id="learn-cat"></select></label>
+</div>
+<div class="card learn">
+<div class="muted" id="learn-progress-text"></div>
+<div class="progress"><div id="learn-progress-bar"></div></div>
+<div class="muted" id="learn-meta"></div>
+<div class="keybig" id="learn-title"></div>
+<dl>
+<dt id="learn-dt1">できること</dt><dd id="learn-dd1"></dd>
+<dt id="learn-dt2">使う場面</dt><dd id="learn-dd2"></dd>
+<dt id="learn-dt3">覚え方のコツ</dt><dd id="learn-dd3"></dd>
+</dl>
+<div class="row"><button id="learn-practice" class="primary">この範囲を練習する →</button><button id="learn-fav">☆ お気に入り</button></div>
+<div class="navrow"><button id="learn-prev">← 戻る</button><span class="spacer"></span><button id="learn-next">次へ →</button></div>
+</div>
+</section>
+
+<section id="tab-sc" hidden>
+<div class="row">
+<label>モード <select id="sc-mode">
 <option value="normal">通常練習</option>
 <option value="review">今日の復習（間隔反復）</option>
 <option value="lesson">レッスン制</option>
 <option value="drill">時間制限ドリル（60秒）</option>
-</select>
+</select></label>
 <span class="badge" id="sc-review-count"></span>
 </div>
 <div class="row" id="sc-normal-row">
-<select id="sc-cat"><option>すべて</option></select>
-<select id="sc-filter"><option value="all">全部</option><option value="weak">苦手だけ</option><option value="fav">お気に入り</option><option value="new">未習得だけ</option></select>
+<label>カテゴリ <select id="sc-cat"><option>すべて</option></select></label>
+<label>絞り込み <select id="sc-filter"><option value="all">全部</option><option value="weak">苦手だけ</option><option value="fav">お気に入り</option><option value="new">未習得だけ</option></select></label>
 </div>
 <div class="row" id="sc-lesson-row" hidden>
 <select id="sc-lesson"></select>
 <span class="muted">正答率70%以上で次のレッスンが解放されます</span>
 </div>
 <div class="row" id="sc-drill-row" hidden>
-<button id="sc-drill-start">ドリル開始（60秒）</button>
+<button id="sc-drill-start" class="primary">ドリル開始（60秒）</button>
 <span class="muted" id="sc-drill-info">60秒で何問正解できるか挑戦</span>
 </div>
 <div class="card">
@@ -61,9 +84,9 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px
 <div class="progress"><div id="sc-progress-bar"></div></div>
 <div class="muted" id="sc-meta"></div>
 <div class="q" id="sc-q"></div>
-<p class="muted">実際にキーを押して回答。Winキーなどは下のキーでも入力できます。</p>
-<div class="keys" id="sc-keys"></div>
-<div class="row"><button id="sc-submit">画面キーで回答</button><button id="sc-hint">ヒント</button><button id="sc-fav">☆ お気に入り</button><button id="sc-skip">スキップ</button></div>
+<p class="muted">実際にキーを押して回答してください。押せないキー（Winキーなど）は下の画面キーで入力できます。</p>
+<details id="sc-keys-wrap"><summary>画面キーを表示する</summary><div class="keys" id="sc-keys"></div></details>
+<div class="row"><button id="sc-submit" class="primary">画面キーで回答</button><button id="sc-hint">ヒント</button><button id="sc-fav">☆ お気に入り</button><button id="sc-skip">スキップ</button></div>
 <div id="sc-pressed" class="muted"></div>
 <div id="sc-result"></div>
 <div class="navrow"><button id="sc-prev">← 戻る</button><span class="spacer"></span><button id="sc-next">次へ →</button></div>
@@ -82,19 +105,19 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px
 
 <section id="tab-ty" hidden>
 <div class="row">
-<select id="ty-mode">
+<label>モード <select id="ty-mode">
 <option value="course">コース練習・速度測定</option>
 <option value="rank">腕試しレベルチェック（60秒）</option>
 <option value="sushi">寿司打風コース（60秒）</option>
-</select>
-<select id="ty-course"></select>
+</select></label>
+<label>コース <select id="ty-course"></select></label>
 <select id="ty-diff" hidden>
 <option value="easy">お手軽コース</option>
 <option value="normal" selected>お勧めコース</option>
 <option value="hard">高級コース</option>
 </select>
 <select id="ty-sec"><option value="30">30秒測定</option><option value="60">60秒測定</option><option value="0">時間なし練習</option></select>
-<button id="ty-start">スタート</button>
+<button id="ty-start" class="primary">スタート</button>
 </div>
 <div class="card">
 <div class="muted" id="ty-progress-text"></div>
@@ -129,11 +152,13 @@ function setProgress(prefix,pos,total){
  document.getElementById(prefix+"-progress-text").textContent=total?(pos+1)+"問目 / 全"+total+"問":"0問";
  document.getElementById(prefix+"-progress-bar").style.width=total?((pos+1)/total*100)+"%":"0";
 }
-document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
- document.querySelectorAll("nav button").forEach(x=>x.classList.remove("on"));b.classList.add("on");
- ["sc","ex","ty","rec"].forEach(t=>document.getElementById("tab-"+t).hidden=t!==b.dataset.tab);
- if(b.dataset.tab==="rec")renderRec();
-});
+function switchTab(tab){
+ document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x.dataset.tab===tab));
+ ["learn","sc","ex","ty","rec"].forEach(t=>document.getElementById("tab-"+t).hidden=t!==tab);
+ if(tab==="rec")renderRec();
+ window.scrollTo(0,0);
+}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
 /* ---------- shortcut ---------- */
 const cats=[...new Set(SHORTCUTS.map(s=>s.cat))];
 const catSel=document.getElementById("sc-cat");
@@ -453,6 +478,167 @@ document.addEventListener("keydown",e=>{
 });
 document.getElementById("ty-next").onclick=()=>{if(ty.on&&ty.pos<ty.queue.length-1){ty.pos++;tyShow()}};
 document.getElementById("ty-prev").onclick=()=>{if(ty.on&&ty.pos>0){ty.pos--;tyShow()}};
+
+/* ---------- learn mode ---------- */
+const SC_SCENE={
+"Windows":"どのアプリでも使える基本操作。マウスに手を伸ばす回数を減らすのが目的です。",
+"Excel限定":"Excelで表を作るときの操作。セル移動・選択・書式をキーボードで完結させます。",
+"ブラウザ限定":"ブラウザで調べもの・Webシステム入力をするときの操作です。",
+"Outlook":"メール確認・返信・予定確認を速くするための操作です。",
+"Word":"文書作成・推敲のときの操作です。",
+"文字編集":"文章やセル内の文字を直すときの操作です。"
+};
+const SC_TIP={
+"c":"C = Copy","v":"貼り付けはCの隣のV","x":"Xはハサミの形＝切り取り","z":"Zは戻る矢印のイメージ","s":"S = Save（保存）","f":"F = Find（探す）","p":"P = Print（印刷）","n":"N = New（新規）","o":"O = Open（開く）","a":"A = All（すべて）","b":"B = Bold（太字）","u":"U = Underline（下線）","i":"I = Italic（斜体）","d":"D = Down（下へ）／Desktop","r":"R = Right（右へ）／Run","e":"E = Explorer","l":"L = Lock（ロック）","t":"T = Table／Tab","w":"W = Windowを閉じる","home":"Home＝先頭へ帰る","end":"End＝末尾へ","f2":"名前変更・編集開始はF2","f4":"直前操作の繰り返し・絶対参照はF4","f5":"更新はF5","delete":"Delete＝消す","backspace":"Backspace＝前を消す","enter":"Enter＝確定・改行","tab":"Tab＝次へ移動","escape":"Esc＝キャンセル・閉じる","arrowleft":"←は左方向","arrowright":"→は右方向","arrowup":"↑は上方向","arrowdown":"↓は下方向",";":"セミコロンは日付の区切りのイメージ",":":"コロンは時刻の区切りのイメージ","1":"書式設定はCtrl+1と丸暗記","*":"*は表全体を囲むイメージ","-":"マイナス＝減らす＝削除","+":"プラス＝増やす＝挿入",".":"ピリオドは絵文字の顔のイメージ"
+};
+function scTip(s){
+ let parts=s.keys.map(k=>SC_TIP[k.toLowerCase()]).filter(Boolean);
+ if(parts.length)return parts.join("。")+"。";
+ return s.disp+" を声に出して3回言ってから、実際に1回押してみてください。";
+}
+const EX_LEARN={
+"SUMIF":["SUMIF(合計範囲, 条件範囲, 条件) または SUMIF(条件範囲, 条件, 合計範囲)","=SUMIF(A:A,\"営業部\",C:C)","部門別・科目別など、1つの条件で金額を集計するとき。"],
+"SUMIFS":["SUMIFS(合計範囲, 条件範囲1, 条件1, 条件範囲2, 条件2…)","=SUMIFS(C:C,A:A,\"営業部\",B:B,\">=2026/4/1\")","部門×期間など複数条件の集計。月次資料の主力です。"],
+"COUNTIF":["COUNTIF(範囲, 条件)","=COUNTIF(A:A,\"未払い\")","件数チェック・未処理件数の確認に。"],
+"COUNTIFS":["COUNTIFS(条件範囲1, 条件1, 条件範囲2, 条件2…)","=COUNTIFS(A:A,\"営業部\",B:B,\">0\")","複数条件の件数確認に。"],
+"COUNTA":["COUNTA(範囲)","=COUNTA(A2:A100)","入力済み件数の確認。空白チェックとセットで。"],
+"VLOOKUP":["VLOOKUP(検索値, 範囲, 列番号, FALSE)","=VLOOKUP(A2,商品表!A:B,2,FALSE)","コードから名称・単価を引く定番。最後は必ずFALSE。"],
+"XLOOKUP":["XLOOKUP(検索値, 検索範囲, 戻り範囲, 見つからない場合)","=XLOOKUP(A2,商品表!A:A,商品表!B:B,\"-\")","VLOOKUPの後継。左方向検索やエラー時の値も指定できます。"],
+"INDEX":["INDEX(範囲, 行番号, 列番号)","=INDEX(B:B,MATCH(A2,A:A,0))","MATCHと組み合わせて自由な位置の値を取ります。"],
+"MATCH":["MATCH(検索値, 範囲, 0)","=MATCH(A2,A:A,0)","検索値が何行目かを知る。INDEXの相方です。"],
+"IFERROR":["IFERROR(値, エラーの場合の値)","=IFERROR(VLOOKUP(A2,表,2,FALSE),\"-\")","#N/A等を「-」や0に置き換えて資料を見やすく。"],
+"IFNA":["IFNA(値, #N/Aの場合の値)","=IFNA(XLOOKUP(A2,A:A,B:B),0)","#N/Aだけを置き換え、他のエラーは気づけるように。"],
+"IF":["IF(条件, 真の場合, 偽の場合)","=IF(A2>=100000,\"要確認\",\"\")","金額チェック・フラグ立てに。"],
+"IFS":["IFS(条件1, 値1, 条件2, 値2…)","=IFS(A2>=100,\"A\",A2>=50,\"B\",TRUE,\"C\")","区分分けをIFの入れ子なしで書けます。"],
+"ROUND":["ROUND(数値, 桁数)","=ROUND(A1*1.1,0)／千円単位は=ROUND(A1,-3)","消費税・千円単位表示など金額の丸めに。"],
+"ROUNDUP":["ROUNDUP(数値, 桁数)","=ROUNDUP(A1*0.1,0)","切り上げ指定の税額計算などに。"],
+"ROUNDDOWN":["ROUNDDOWN(数値, 桁数)","=ROUNDDOWN(A1*1.1,0)","税込金額の円未満切り捨てなどに。"],
+"TODAY":["TODAY()","=TODAY()","資料の作成日・期限までの日数計算に。"],
+"NOW":["NOW()","=NOW()","日時入りの記録に。"],
+"DATE":["DATE(年, 月, 日)","=DATE(2026,4,1)","年月日の数値から日付を作ります。"],
+"EOMONTH":["EOMONTH(開始日, 月数)","=EOMONTH(A1,0) 当月末／=EOMONTH(A1,1) 翌月末","支払期限・締め日の計算に必須です。"],
+"EDATE":["EDATE(開始日, 月数)","=EDATE(A1,1)","1か月後など同日付の移動に。"],
+"DATEDIF":["DATEDIF(開始日, 終了日, \"Y\"/\"M\"/\"D\")","=DATEDIF(A1,TODAY(),\"M\")","勤続月数・経過期間の計算に。"],
+"NETWORKDAYS":["NETWORKDAYS(開始日, 終了日, 祝日範囲)","=NETWORKDAYS(A1,B1,祝日!A:A)","営業日数の計算に。"],
+"WORKDAY":["WORKDAY(開始日, 日数, 祝日範囲)","=WORKDAY(A1,5,祝日!A:A)","営業日ベースの期限計算に。"],
+"WEEKDAY":["WEEKDAY(日付, 2)","=WEEKDAY(A1,2) 月=1〜日=7","曜日判定・土日チェックに。"],
+"LEN":["LEN(文字列)","=LEN(A2)","文字数チェック・桁数確認に。"],
+"LEFT":["LEFT(文字列, 文字数)","=LEFT(A2,4)","コードの先頭部分の切り出しに。"],
+"MID":["MID(文字列, 開始位置, 文字数)","=MID(A2,3,2)","コードの途中部分の切り出しに。"],
+"SUBSTITUTE":["SUBSTITUTE(文字列, 検索文字列, 置換文字列)","=SUBSTITUTE(A2,\"-\",\"\")","ハイフン除去などデータ整形に。"],
+"TRIM":["TRIM(文字列)","=TRIM(A2)","余分な空白の除去に。"],
+"TEXT":["TEXT(数値, 表示形式)","=TEXT(TODAY(),\"yyyy/mm/dd\")","日付や金額を文字列として組み立てるときに。"],
+"VALUE":["VALUE(文字列)","=VALUE(A2)","CSV取込で文字列になった数値の変換に。"],
+"MAX":["MAX(範囲)","=MAX(C2:C100)","最大金額の確認に。"],
+"MAXIFS":["MAXIFS(最大範囲, 条件範囲, 条件)","=MAXIFS(C:C,A:A,\"営業部\")","条件付きの最大値に。"],
+"MINIFS":["MINIFS(最小範囲, 条件範囲, 条件)","=MINIFS(C:C,A:A,\"営業部\")","条件付きの最小値に。"],
+"LARGE":["LARGE(範囲, 順位)","=LARGE(C2:C100,2)","2番目に大きい金額などに。"],
+"RANK.EQ":["RANK.EQ(数値, 範囲)","=RANK.EQ(C2,$C$2:$C$100)","売上順位付けに。"],
+"AVERAGE":["AVERAGE(範囲)","=AVERAGE(C2:C100)","平均単価・平均金額に。"],
+"AVERAGEIFS":["AVERAGEIFS(平均範囲, 条件範囲1, 条件1…)","=AVERAGEIFS(C:C,A:A,\"営業部\")","条件付き平均に。"],
+"MEDIAN":["MEDIAN(範囲)","=MEDIAN(C2:C100)","外れ値に強い中央値の確認に。"],
+"UNIQUE":["UNIQUE(範囲)","=UNIQUE(A2:A100)","取引先一覧など重複除去に（365）。"],
+"FILTER":["FILTER(範囲, 条件)","=FILTER(A2:C100,A2:A100=\"営業部\")","条件抽出を関数で自動化（365）。"],
+"SORT":["SORT(範囲, 列, 順序)","=SORT(A2:C100,3,-1)","金額の降順表示などに（365）。"],
+"TEXTSPLIT":["TEXTSPLIT(文字列, 区切り文字)","=TEXTSPLIT(A2,\"-\")","コード分割などに（365）。"],
+"TEXTJOIN":["TEXTJOIN(区切り, 空白を無視, 範囲)","=TEXTJOIN(\"、\",TRUE,A2:A5)","複数セルの結合表示に。"],
+"CONCAT":["CONCAT(範囲)","=CONCAT(A2:C2)","文字列の結合に。"],
+"SUMPRODUCT":["SUMPRODUCT(範囲1, 範囲2)","=SUMPRODUCT(B2:B10,C2:C10)","数量×単価の合計など積和計算に。"],
+"SUBTOTAL":["SUBTOTAL(109, 範囲)","=SUBTOTAL(109,C2:C100)","フィルター後の表示分だけ合計するときに。"],
+"ROW":["ROW()","=ROW()-1","連番作成に。"],
+"SEQUENCE":["SEQUENCE(行数)","=SEQUENCE(10)","連番を一括生成（365）。"],
+"ISERROR":["ISERROR(値)","=ISERROR(A2)","エラーチェック用フラグに。"],
+"ISBLANK":["ISBLANK(セル)","=ISBLANK(A2)","未入力チェックに。"],
+"ISNUMBER":["ISNUMBER(値)","=ISNUMBER(A2)","数値かどうか確認するときに。"],
+"ABS":["ABS(数値)","=ABS(A2-B2)","差額の絶対値チェックに。"],
+"MOD":["MOD(数値, 除数)","=MOD(A2,2)","偶数・奇数判定や端数計算に。"],
+"SLN":["SLN(取得価額, 残存価額, 耐用年数)","=SLN(1000000,0,5)","定額法の減価償却費計算に。"],
+"PMT":["PMT(利率, 期間, 現在価値)","=PMT(0.02/12,60,-1000000)","借入の毎月返済額計算に。"],
+"ASC":["ASC(文字列)","=ASC(A2)","全角→半角変換。CSV整形に。"],
+"PHONETIC":["PHONETIC(参照)","=PHONETIC(A2)","入力時のふりがな取り出しに。"]
+};
+function exName(q){return q.c[q.a]}
+function exLearn(q){
+ let name=exName(q);
+ let d=EX_LEARN[name];
+ if(d)return{title:name,dd1:d[0],dd2:d[1],dd3:d[2]};
+ return{title:q.c[q.a],dd1:q.ex,dd2:"例は練習問題の解説で確認できます。",dd3:"経理の実務で使う場面を1つ思い浮かべてから練習へ進むと覚えやすくなります。"};
+}
+let learn={type:"sc",cat:"すべて",queue:[],pos:0};
+function learnCats(){
+ let sel=document.getElementById("learn-cat");sel.innerHTML="";
+ let list=learn.type==="sc"?["すべて"].concat(cats):["すべて"];
+ list.forEach(c=>{let o=document.createElement("option");o.textContent=c;sel.appendChild(o)});
+ sel.value=learn.cat="すべて";
+}
+function buildLearn(){
+ learn.type=document.getElementById("learn-type").value;
+ learn.cat=document.getElementById("learn-cat").value||"すべて";
+ if(learn.type==="sc")learn.queue=SHORTCUTS.map((s,i)=>i).filter(i=>learn.cat==="すべて"||SHORTCUTS[i].cat===learn.cat);
+ else learn.queue=EXCEL.map((q,i)=>i);
+ learn.pos=0;showLearn();
+}
+function showLearn(){
+ setProgress("learn",learn.pos,learn.queue.length);
+ document.getElementById("learn-prev").disabled=learn.pos<=0;
+ document.getElementById("learn-next").disabled=learn.pos>=learn.queue.length-1;
+ let idx=learn.queue[learn.pos];
+ if(learn.type==="sc"){
+  let s=SHORTCUTS[idx],st=db.sc[idx]||{ok:0,ng:0};
+  document.getElementById("learn-meta").textContent=s.cat+" / 正解"+st.ok+" 不正解"+st.ng;
+  document.getElementById("learn-title").textContent=s.disp;
+  document.getElementById("learn-dt1").textContent="できること";
+  document.getElementById("learn-dd1").textContent=s.q;
+  document.getElementById("learn-dt2").textContent="使う場面";
+  document.getElementById("learn-dd2").textContent=SC_SCENE[s.cat]||"日常のPC操作で使います。";
+  document.getElementById("learn-dt3").textContent="覚え方のコツ";
+  document.getElementById("learn-dd3").textContent=scTip(s);
+  document.getElementById("learn-fav").hidden=false;
+  document.getElementById("learn-fav").textContent=db.fav[idx]?"★ お気に入り":"☆ お気に入り";
+ }else{
+  let q=EXCEL[idx],d=exLearn(q);
+  document.getElementById("learn-meta").textContent="Excel関数 / "+q.q;
+  document.getElementById("learn-title").textContent=d.title;
+  document.getElementById("learn-dt1").textContent="書式";
+  document.getElementById("learn-dd1").textContent=d.dd1;
+  document.getElementById("learn-dt2").textContent="例";
+  document.getElementById("learn-dd2").textContent=d.dd2;
+  document.getElementById("learn-dt3").textContent="経理での使いどころ";
+  document.getElementById("learn-dd3").textContent=d.dd3+"（"+q.ex+"）";
+  document.getElementById("learn-fav").hidden=true;
+ }
+}
+document.getElementById("learn-type").onchange=()=>{learn.type=document.getElementById("learn-type").value;learnCats();buildLearn()};
+document.getElementById("learn-cat").onchange=buildLearn;
+document.getElementById("learn-next").onclick=()=>{if(learn.pos<learn.queue.length-1){learn.pos++;showLearn()}};
+document.getElementById("learn-prev").onclick=()=>{if(learn.pos>0){learn.pos--;showLearn()}};
+document.getElementById("learn-fav").onclick=()=>{let idx=learn.queue[learn.pos];db.fav[idx]=!db.fav[idx];save();showLearn()};
+document.getElementById("learn-practice").onclick=()=>{
+ if(learn.type==="sc"){
+  switchTab("sc");
+  document.getElementById("sc-mode").value="normal";
+  document.getElementById("sc-normal-row").hidden=false;
+  document.getElementById("sc-lesson-row").hidden=true;
+  document.getElementById("sc-drill-row").hidden=true;
+  catSel.value=learn.cat;
+  buildSc();
+  // 学んだカードから開始
+  let idx=learn.queue[learn.pos],p=sc.queue.indexOf(idx);
+  if(p>=0){sc.pos=p;showSc()}
+ }else{
+  switchTab("ex");
+  let idx=learn.queue[learn.pos],p=ex.queue.indexOf(idx);
+  if(p>=0){ex.pos=p;showEx()}
+ }
+};
+document.addEventListener("keydown",e=>{
+ if(document.getElementById("tab-learn").hidden)return;
+ if(e.target.tagName==="INPUT"||e.target.tagName==="SELECT")return;
+ if(e.key==="ArrowRight"||e.key==="Enter")document.getElementById("learn-next").click();
+ if(e.key==="ArrowLeft")document.getElementById("learn-prev").click();
+});
+learnCats();buildLearn();
+
 /* ---------- records ---------- */
 function streak(){
  let n=0,d=new Date();
