@@ -8,7 +8,7 @@
 h1{font-size:20px}h2{font-size:17px;margin:20px 0 8px}
 nav{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 button{background:#222;color:#eee;border:1px solid #555;border-radius:8px;padding:8px 14px;font-size:15px;cursor:pointer}
-button.on{background:#eee;color:#111}
+button.on{background:#eee;color:#111}button:disabled{opacity:.4;cursor:default}
 .card{background:#1a1a1a;border:1px solid #333;border-radius:12px;padding:16px;margin:12px 0}
 .q{font-size:22px;margin:12px 0;word-break:break-all}
 .big{font-size:28px}
@@ -20,6 +20,11 @@ select{background:#222;color:#eee;border:1px solid #555;border-radius:8px;paddin
 table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid #333;padding:6px;text-align:left;word-break:break-all}
 .bar{height:14px;background:#4a90d9;margin:2px 0}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.progress{height:10px;background:#333;border-radius:5px;overflow:hidden;margin:6px 0}
+.progress>div{height:100%;background:#4a90d9;width:0;transition:width .2s}
+.navrow{display:flex;gap:8px;align-items:center;margin:10px 0}
+.navrow .spacer{flex:1}
+.badge{display:inline-block;background:#333;border-radius:10px;padding:1px 10px;font-size:13px}
 </style></head><body><div class="wrap">
 <h1>ショートカット・タイピング練習</h1>
 <nav>
@@ -31,11 +36,29 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px
 
 <section id="tab-sc">
 <div class="row">
+<select id="sc-mode">
+<option value="normal">通常練習</option>
+<option value="review">今日の復習（間隔反復）</option>
+<option value="lesson">レッスン制</option>
+<option value="drill">時間制限ドリル（60秒）</option>
+</select>
+<span class="badge" id="sc-review-count"></span>
+</div>
+<div class="row" id="sc-normal-row">
 <select id="sc-cat"><option>すべて</option></select>
 <select id="sc-filter"><option value="all">全部</option><option value="weak">苦手だけ</option><option value="fav">お気に入り</option><option value="new">未習得だけ</option></select>
-<button id="sc-next">次の問題</button>
+</div>
+<div class="row" id="sc-lesson-row" hidden>
+<select id="sc-lesson"></select>
+<span class="muted">正答率70%以上で次のレッスンが解放されます</span>
+</div>
+<div class="row" id="sc-drill-row" hidden>
+<button id="sc-drill-start">ドリル開始（60秒）</button>
+<span class="muted" id="sc-drill-info">60秒で何問正解できるか挑戦</span>
 </div>
 <div class="card">
+<div class="muted" id="sc-progress-text"></div>
+<div class="progress"><div id="sc-progress-bar"></div></div>
 <div class="muted" id="sc-meta"></div>
 <div class="q" id="sc-q"></div>
 <p class="muted">実際にキーを押して回答。Winキーなどは下のキーでも入力できます。</p>
@@ -43,25 +66,44 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px
 <div class="row"><button id="sc-submit">画面キーで回答</button><button id="sc-hint">ヒント</button><button id="sc-fav">☆ お気に入り</button><button id="sc-skip">スキップ</button></div>
 <div id="sc-pressed" class="muted"></div>
 <div id="sc-result"></div>
+<div class="navrow"><button id="sc-prev">← 戻る</button><span class="spacer"></span><button id="sc-next">次へ →</button></div>
 </div>
 </section>
 
 <section id="tab-ex" hidden>
-<div class="row"><button id="ex-next">次の問題</button><span class="muted" id="ex-score"></span></div>
-<div class="card"><div class="q" id="ex-q"></div><div class="choices" id="ex-choices"></div><div id="ex-result"></div></div>
+<div class="card">
+<div class="muted" id="ex-progress-text"></div>
+<div class="progress"><div id="ex-progress-bar"></div></div>
+<div class="muted" id="ex-score"></div>
+<div class="q" id="ex-q"></div><div class="choices" id="ex-choices"></div><div id="ex-result"></div>
+<div class="navrow"><button id="ex-prev">← 戻る</button><span class="spacer"></span><button id="ex-next">次へ →</button></div>
+</div>
 </section>
 
 <section id="tab-ty" hidden>
 <div class="row">
+<select id="ty-mode">
+<option value="course">コース練習・速度測定</option>
+<option value="rank">腕試しレベルチェック（60秒）</option>
+<option value="sushi">寿司打風コース（60秒）</option>
+</select>
 <select id="ty-course"></select>
+<select id="ty-diff" hidden>
+<option value="easy">お手軽コース</option>
+<option value="normal" selected>お勧めコース</option>
+<option value="hard">高級コース</option>
+</select>
 <select id="ty-sec"><option value="30">30秒測定</option><option value="60">60秒測定</option><option value="0">時間なし練習</option></select>
 <button id="ty-start">スタート</button>
 </div>
 <div class="card">
-<div class="muted" id="ty-meta">スタートを押してください。日本語文はIMEでそのまま入力できます。</div>
+<div class="muted" id="ty-progress-text"></div>
+<div class="progress"><div id="ty-progress-bar"></div></div>
+<div class="muted" id="ty-meta">スタートを押してください。日本語文はIMEでそのまま入力できます。Tabキーで即リスタートできます。</div>
 <div class="q" id="ty-q"></div>
 <input type="text" id="ty-input" autocomplete="off" placeholder="ここに入力">
 <div id="ty-result"></div>
+<div class="navrow"><button id="ty-prev">← 戻る</button><span class="spacer"></span><span class="muted">Tab: リスタート</span><span class="spacer"></span><button id="ty-next">次へ →</button></div>
 </div>
 </section>
 
@@ -77,19 +119,26 @@ const TYPING={"日本語文": ["今日は良い天気ですね。", "請求書�
 const LS="shortcut-typing-v1";
 let db=JSON.parse(localStorage.getItem(LS)||"{}");
 db.sc=db.sc||{};db.fav=db.fav||{};db.ty=db.ty||[];db.days=db.days||{};db.ex=db.ex||{ok:0,ng:0};
+db.srs=db.srs||{};db.lessons=db.lessons||{};db.weakKeys=db.weakKeys||{};db.drillBest=db.drillBest||0;db.sushiBest=db.sushiBest||{};
 function save(){localStorage.setItem(LS,JSON.stringify(db))}
 function today(){return new Date().toISOString().slice(0,10)}
+function localDate(offset){let d=new Date();d.setDate(d.getDate()+(offset||0));return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function markDay(){db.days[today()]=(db.days[today()]||0)+1;save()}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));let t=a[i];a[i]=a[j];a[j]=t}return a}
+function setProgress(prefix,pos,total){
+ document.getElementById(prefix+"-progress-text").textContent=total?(pos+1)+"問目 / 全"+total+"問":"0問";
+ document.getElementById(prefix+"-progress-bar").style.width=total?((pos+1)/total*100)+"%":"0";
+}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
  document.querySelectorAll("nav button").forEach(x=>x.classList.remove("on"));b.classList.add("on");
  ["sc","ex","ty","rec"].forEach(t=>document.getElementById("tab-"+t).hidden=t!==b.dataset.tab);
  if(b.dataset.tab==="rec")renderRec();
 });
-/* shortcut */
+/* ---------- shortcut ---------- */
 const cats=[...new Set(SHORTCUTS.map(s=>s.cat))];
 const catSel=document.getElementById("sc-cat");
 cats.forEach(c=>{let o=document.createElement("option");o.textContent=c;catSel.appendChild(o)});
-let cur=null,pressed=new Set(),screenKeys=new Set();
+let screenKeys=new Set();
 const keyNames=["Control","Shift","Alt","Win","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z","1","2","3","4","5","6","7","8","9","0","Enter","Tab","Esc","F2","F4","F5","F7","F11","F12","←","→","↑","↓","Home","End","Delete","Backspace","Space","; ",":",".","+","-","=","`","*","$","%","#","~","<",">","PageUp","PageDown"];
 const normMap={"win":"meta","esc":"escape","space":" ","←":"arrowleft","→":"arrowright","↑":"arrowup","↓":"arrowdown",";":";"};
 function norm(k){k=k.toLowerCase();return normMap[k]||k}
@@ -98,45 +147,157 @@ keyNames.forEach(k=>{let b=document.createElement("button");b.textContent=k.trim
 function showPressed(){document.getElementById("sc-pressed").textContent="入力中: "+[...screenKeys].join(" + ")}
 function pool(){
  let cat=catSel.value,f=document.getElementById("sc-filter").value;
- return SHORTCUTS.filter((s,i)=>{
+ return SHORTCUTS.map((s,i)=>i).filter(i=>{
+  let s=SHORTCUTS[i];
   if(cat!=="すべて"&&s.cat!==cat)return false;
   let st=db.sc[i]||{ok:0,ng:0};
   if(f==="weak")return st.ng>0&&st.ng>=st.ok;
   if(f==="fav")return !!db.fav[i];
   if(f==="new")return st.ok===0;
   return true;
- }).map(s=>SHORTCUTS.indexOf(s));
+ });
 }
-function nextSc(){
- let p=pool();
+/* lessons: category chunks of 10 */
+const LESSONS=[];
+cats.forEach(cat=>{
+ let idx=SHORTCUTS.map((s,i)=>i).filter(i=>SHORTCUTS[i].cat===cat);
+ for(let n=0;n*10<idx.length;n++)LESSONS.push({id:cat+"#"+(n+1),cat:cat,num:n+1,items:idx.slice(n*10,n*10+10)});
+});
+function lessonUnlocked(i){
+ let l=LESSONS[i];
+ if(l.num===1)return true;
+ let prev=db.lessons[l.cat+"#"+(l.num-1)];
+ return !!(prev&&prev.best>=70);
+}
+function renderLessonSel(){
+ let sel=document.getElementById("sc-lesson"),curVal=sel.value;
+ sel.innerHTML="";
+ LESSONS.forEach((l,i)=>{
+  let o=document.createElement("option");o.value=i;
+  let best=db.lessons[l.id]?db.lessons[l.id].best:null;
+  o.textContent=(lessonUnlocked(i)?"":"🔒 ")+l.cat+" レッスン"+l.num+"（"+l.items.length+"問）"+(best!==null?" 最高"+best+"%":"");
+  o.disabled=!lessonUnlocked(i);
+  sel.appendChild(o);
+ });
+ if(curVal!==""&&sel.options[curVal]&&!sel.options[curVal].disabled)sel.value=curVal;
+}
+/* SRS */
+function dueList(){let t=localDate(0);return Object.keys(db.srs).map(Number).filter(i=>db.srs[i].due<=t)}
+function renderReviewCount(){document.getElementById("sc-review-count").textContent="今日の復習: "+dueList().length+"問"}
+function srsWrong(i){db.srs[i]={interval:1,due:localDate(1),lapses:(db.srs[i]?db.srs[i].lapses:0)+1}}
+function srsCorrect(i){
+ if(!db.srs[i])return;
+ let steps=[1,3,7,14,30,60];
+ let cur=db.srs[i].interval||1;
+ let next=steps.find(s=>s>cur)||60;
+ db.srs[i]={interval:next,due:localDate(next),lapses:db.srs[i].lapses||0};
+}
+let sc={queue:[],pos:0,mode:"normal",answered:{},lessonIdx:null,drillOn:false,drillScore:0,drillTimer:null,drillEnd:0};
+function curSc(){return sc.queue.length?sc.queue[sc.pos]:null}
+function buildSc(){
+ sc.mode=document.getElementById("sc-mode").value;
+ sc.answered={};sc.pos=0;
+ if(sc.mode==="review")sc.queue=shuffle(dueList());
+ else if(sc.mode==="lesson"){
+  sc.lessonIdx=+document.getElementById("sc-lesson").value||0;
+  sc.queue=LESSONS[sc.lessonIdx].items.slice();
+ }else if(sc.mode==="drill")sc.queue=shuffle(SHORTCUTS.map((s,i)=>i));
+ else sc.queue=shuffle(pool());
+ renderReviewCount();showSc();
+}
+function showSc(){
  document.getElementById("sc-result").innerHTML="";screenKeys.clear();
  document.querySelectorAll("#sc-keys button").forEach(b=>b.classList.remove("on"));showPressed();
- if(!p.length){document.getElementById("sc-q").textContent="対象の問題がありません";cur=null;return}
- cur=p[Math.floor(Math.random()*p.length)];
+ setProgress("sc",sc.pos,sc.queue.length);
+ document.getElementById("sc-prev").disabled=sc.pos<=0;
+ let cur=curSc();
+ if(cur===null||cur===undefined){
+  document.getElementById("sc-meta").textContent="";
+  document.getElementById("sc-q").textContent=sc.mode==="review"?"今日の復習はありません。間違えた問題が翌日以降ここに出ます。":"対象の問題がありません";
+  return;
+ }
  let s=SHORTCUTS[cur],st=db.sc[cur]||{ok:0,ng:0};
- document.getElementById("sc-meta").textContent=s.cat+" / 正解"+st.ok+" 不正解"+st.ng;
+ let extra="";
+ if(sc.mode==="lesson")extra=" / "+LESSONS[sc.lessonIdx].cat+" レッスン"+LESSONS[sc.lessonIdx].num;
+ if(sc.mode==="review"&&db.srs[cur])extra=" / 復習間隔"+db.srs[cur].interval+"日";
+ document.getElementById("sc-meta").textContent=s.cat+" / 正解"+st.ok+" 不正解"+st.ng+extra;
  document.getElementById("sc-q").textContent=s.q;
  document.getElementById("sc-fav").textContent=db.fav[cur]?"★ お気に入り":"☆ お気に入り";
 }
+function finishLesson(){
+ let total=sc.queue.length;
+ let correct=sc.queue.filter((idx,p)=>sc.answered[p]===true).length;
+ let rate=total?Math.round(correct/total*100):0;
+ let l=LESSONS[sc.lessonIdx];
+ let prev=db.lessons[l.id]?db.lessons[l.id].best:0;
+ db.lessons[l.id]={best:Math.max(prev,rate)};save();renderLessonSel();
+ let msg="レッスン終了："+correct+" / "+total+"問正解（"+rate+"%）";
+ msg+=rate>=70?" 次のレッスンが解放されました！":" 70%以上で次が解放されます。もう一度挑戦してみてください。";
+ document.getElementById("sc-result").innerHTML='<p class="big '+(rate>=70?"ok":"ng")+'">'+msg+'</p>';
+}
+function nextSc(){
+ if(sc.pos<sc.queue.length-1){sc.pos++;showSc();return}
+ if(sc.mode==="lesson"){finishLesson();return}
+ if(sc.mode==="drill"){sc.queue=shuffle(SHORTCUTS.map((s,i)=>i));sc.pos=0;sc.answered={};showSc();return}
+ buildSc();
+}
+function prevSc(){if(sc.pos>0){sc.pos--;showSc()}}
 function judgeSc(got){
- if(cur===null)return;
+ let cur=curSc();
+ if(cur===null||cur===undefined)return;
+ if(sc.mode==="drill"&&!sc.drillOn)return;
  let want=SHORTCUTS[cur].keys.map(k=>k.toLowerCase());
  let ok=got.length===want.length&&want.every(k=>got.includes(k));
- db.sc[cur]=db.sc[cur]||{ok:0,ng:0};
- if(ok)db.sc[cur].ok++;else db.sc[cur].ng++;
- markDay();save();
+ let first=sc.answered[sc.pos]===undefined;
+ if(first){
+  sc.answered[sc.pos]=ok;
+  db.sc[cur]=db.sc[cur]||{ok:0,ng:0};
+  if(ok){db.sc[cur].ok++;srsCorrect(cur)}else{db.sc[cur].ng++;srsWrong(cur)}
+  if(sc.mode==="drill"&&ok)sc.drillScore++;
+  markDay();save();renderReviewCount();
+ }
  document.getElementById("sc-result").innerHTML=ok
   ?'<p class="ok big">正解！ '+SHORTCUTS[cur].disp+'</p>'
-  :'<p class="ng">不正解。正解は <b>'+SHORTCUTS[cur].disp+'</b></p>';
- if(ok)setTimeout(nextSc,700);
+  :'<p class="ng">不正解。正解は <b>'+SHORTCUTS[cur].disp+'</b>'+(first?"（明日「今日の復習」に出ます）":"")+'</p>';
+ if(ok){let p=sc.pos;setTimeout(()=>{if(sc.pos===p)nextSc()},700)}
 }
 document.getElementById("sc-next").onclick=nextSc;
+document.getElementById("sc-prev").onclick=prevSc;
 document.getElementById("sc-skip").onclick=nextSc;
-catSel.onchange=nextSc;document.getElementById("sc-filter").onchange=nextSc;
-document.getElementById("sc-hint").onclick=()=>{if(cur!==null)document.getElementById("sc-result").innerHTML='<p class="muted">ヒント: '+SHORTCUTS[cur].disp.split("+")[0]+' + …（'+SHORTCUTS[cur].keys.length+'キー）</p>'};
-document.getElementById("sc-fav").onclick=()=>{if(cur===null)return;db.fav[cur]=!db.fav[cur];save();nextScKeep()};
-function nextScKeep(){document.getElementById("sc-fav").textContent=db.fav[cur]?"★ お気に入り":"☆ お気に入り"}
+catSel.onchange=buildSc;document.getElementById("sc-filter").onchange=buildSc;
+document.getElementById("sc-mode").onchange=e=>{
+ let m=e.target.value;
+ document.getElementById("sc-normal-row").hidden=m!=="normal";
+ document.getElementById("sc-lesson-row").hidden=m!=="lesson";
+ document.getElementById("sc-drill-row").hidden=m!=="drill";
+ if(m!=="drill")stopDrill(false);
+ buildSc();
+};
+document.getElementById("sc-lesson").onchange=buildSc;
+document.getElementById("sc-hint").onclick=()=>{let cur=curSc();if(cur!==null&&cur!==undefined)document.getElementById("sc-result").innerHTML='<p class="muted">ヒント: '+SHORTCUTS[cur].disp.split("+")[0]+' + …（'+SHORTCUTS[cur].keys.length+'キー）</p>'};
+document.getElementById("sc-fav").onclick=()=>{let cur=curSc();if(cur===null||cur===undefined)return;db.fav[cur]=!db.fav[cur];save();document.getElementById("sc-fav").textContent=db.fav[cur]?"★ お気に入り":"☆ お気に入り"};
 document.getElementById("sc-submit").onclick=()=>judgeSc([...screenKeys]);
+function stopDrill(showResult){
+ clearInterval(sc.drillTimer);
+ if(sc.drillOn&&showResult){
+  let best=db.drillBest||0;
+  if(sc.drillScore>best){db.drillBest=sc.drillScore;save()}
+  document.getElementById("sc-drill-info").textContent="終了："+sc.drillScore+"問正解（自己ベスト "+Math.max(best,sc.drillScore)+"問）";
+  document.getElementById("sc-result").innerHTML='<p class="big">ドリル終了：'+sc.drillScore+'問正解</p>';
+ }
+ sc.drillOn=false;
+}
+document.getElementById("sc-drill-start").onclick=()=>{
+ buildSc();
+ sc.drillOn=true;sc.drillScore=0;sc.drillEnd=Date.now()+60000;
+ clearInterval(sc.drillTimer);
+ sc.drillTimer=setInterval(()=>{
+  let left=Math.max(0,Math.ceil((sc.drillEnd-Date.now())/1000));
+  document.getElementById("sc-drill-info").textContent="残り"+left+"秒 / 正解"+sc.drillScore+"問";
+  if(left<=0)stopDrill(true);
+ },250);
+ document.getElementById("sc-drill-info").textContent="残り60秒 / 正解0問";
+};
 document.addEventListener("keydown",e=>{
  if(document.getElementById("tab-sc").hidden)return;
  if(e.target.tagName==="INPUT"||e.target.tagName==="SELECT")return;
@@ -148,64 +309,151 @@ document.addEventListener("keydown",e=>{
  if(e.altKey)got.push("alt");if(e.metaKey)got.push("meta");
  judgeSc(got);
 });
-nextSc();
-/* excel */
-let exCur=null;
-function nextEx(){
- exCur=Math.floor(Math.random()*EXCEL.length);
- let q=EXCEL[exCur];
+renderLessonSel();buildSc();
+/* ---------- excel ---------- */
+let ex={queue:shuffle(EXCEL.map((q,i)=>i)),pos:0,answered:{}};
+function showEx(){
+ let qi=ex.queue[ex.pos],q=EXCEL[qi];
+ setProgress("ex",ex.pos,ex.queue.length);
+ document.getElementById("ex-prev").disabled=ex.pos<=0;
  document.getElementById("ex-q").textContent=q.q;
  document.getElementById("ex-result").innerHTML="";
  document.getElementById("ex-score").textContent="正解"+db.ex.ok+" / 不正解"+db.ex.ng;
  let div=document.getElementById("ex-choices");div.innerHTML="";
  q.c.forEach((c,i)=>{let b=document.createElement("button");b.textContent=c;b.onclick=()=>{
-   let ok=i===q.a;if(ok)db.ex.ok++;else db.ex.ng++;markDay();save();
+   let ok=i===q.a;
+   if(ex.answered[ex.pos]===undefined){
+    ex.answered[ex.pos]=ok;
+    if(ok)db.ex.ok++;else db.ex.ng++;
+    markDay();save();
+   }
    document.getElementById("ex-result").innerHTML='<p class="'+(ok?"ok":"ng")+'">'+(ok?"正解！":"不正解。正解は "+q.c[q.a])+'</p><p class="muted">'+q.ex+'</p>';
    document.getElementById("ex-score").textContent="正解"+db.ex.ok+" / 不正解"+db.ex.ng;
  };div.appendChild(b)});
 }
-document.getElementById("ex-next").onclick=nextEx;nextEx();
-/* typing */
+document.getElementById("ex-next").onclick=()=>{
+ if(ex.pos<ex.queue.length-1)ex.pos++;
+ else{ex.queue=shuffle(EXCEL.map((q,i)=>i));ex.pos=0;ex.answered={}}
+ showEx();
+};
+document.getElementById("ex-prev").onclick=()=>{if(ex.pos>0){ex.pos--;showEx()}};
+showEx();
+/* ---------- typing ---------- */
 const tyCourse=document.getElementById("ty-course");
 Object.keys(TYPING).forEach(c=>{let o=document.createElement("option");o.textContent=c;tyCourse.appendChild(o)});
-let ty={on:false,end:0,chars:0,correct:0,total:0,idx:0,list:[],timer:null};
-function tyNext(){
- let list=TYPING[tyCourse.value];
- document.getElementById("ty-q").textContent=list[Math.floor(Math.random()*list.length)];
+document.getElementById("ty-mode").onchange=e=>{
+ let m=e.target.value;
+ tyCourse.hidden=m!=="course";
+ document.getElementById("ty-diff").hidden=m!=="sushi";
+ document.getElementById("ty-sec").hidden=m!=="course";
+};
+let ty={on:false,end:0,sec:0,chars:0,correct:0,total:0,mistakes:0,queue:[],pos:0,done:{},timer:null,mode:"course",diff:"normal",startAt:0};
+function tyList(){
+ let m=document.getElementById("ty-mode").value;
+ if(m==="rank")return shuffle([].concat(TYPING["日本語文"],TYPING["仕事の文章(ローマ字)"],TYPING["数字・金額"]));
+ if(m==="sushi"){
+  let d=document.getElementById("ty-diff").value;
+  if(d==="easy")return shuffle([].concat(TYPING["数字・金額"],TYPING["仕事の文章(ローマ字)"].slice(0,5)));
+  if(d==="hard")return shuffle([].concat(TYPING["Excelの式"],TYPING["英語メール"],TYPING["日本語文"]));
+  return shuffle([].concat(TYPING["日本語文"],TYPING["仕事の文章(ローマ字)"]));
+ }
+ return shuffle(TYPING[tyCourse.value]);
+}
+function tyShow(){
+ setProgress("ty",ty.pos,ty.queue.length);
+ document.getElementById("ty-prev").disabled=ty.pos<=0;
+ document.getElementById("ty-q").textContent=ty.queue[ty.pos]||"";
  let inp=document.getElementById("ty-input");inp.value="";inp.focus();
 }
-document.getElementById("ty-start").onclick=()=>{
- let sec=+document.getElementById("ty-sec").value;
- ty={on:true,end:Date.now()+sec*1000,chars:0,correct:0,total:0,sec:sec};
+function tyRate(){
+ let elapsed=ty.sec>0?Math.min(ty.sec,(Date.now()-ty.startAt)/1000):(Date.now()-ty.startAt)/1000;
+ if(elapsed<1)elapsed=1;
+ return Math.round(ty.chars/elapsed*60);
+}
+function startTy(){
+ let m=document.getElementById("ty-mode").value;
+ let sec=m==="course"?+document.getElementById("ty-sec").value:60;
+ let list=tyList();
+ let queue=[];
+ while(queue.length<20)queue=queue.concat(shuffle(list));
+ ty={on:true,end:Date.now()+sec*1000,sec:sec,chars:0,correct:0,total:0,mistakes:0,queue:queue.slice(0,20),pos:0,done:{},timer:null,mode:m,diff:document.getElementById("ty-diff").value,startAt:Date.now()};
  document.getElementById("ty-result").innerHTML="";
- tyNext();clearInterval(ty.timer);
+ tyShow();clearInterval(ty.timer);
  if(sec>0){ty.timer=setInterval(()=>{
    let left=Math.max(0,Math.ceil((ty.end-Date.now())/1000));
-   let rate=ty.chars?Math.round(ty.chars/((sec-left)||1)*60):0;
-   document.getElementById("ty-meta").textContent="残り"+left+"秒 / 現在 "+rate+"文字/分";
+   let rate=tyRate();
+   document.getElementById("ty-meta").textContent="残り"+left+"秒 / 現在 "+rate+"文字/分 / "+Math.round(rate/5)+" WPM";
    if(left<=0)finishTy();
- },250)}else document.getElementById("ty-meta").textContent="練習中（時間なし）";
-};
+ },250)}else document.getElementById("ty-meta").textContent="練習中（時間なし） / Tabでリスタート";
+}
+document.getElementById("ty-start").onclick=startTy;
+function rankOf(rate,acc){
+ let score=rate*(acc/100);
+ if(score>=300)return"S（達人級）";
+ if(score>=240)return"A（上級）";
+ if(score>=180)return"B（中級）";
+ if(score>=120)return"C（初級）";
+ if(score>=70)return"D（入門）";
+ return"E（これから）";
+}
 function finishTy(){
  clearInterval(ty.timer);ty.on=false;
- let rate=ty.sec?Math.round(ty.chars/ty.sec*60):0;
- let acc=ty.total?Math.round(ty.correct/ty.total*100):100;
+ let rate=ty.sec?Math.round(ty.chars/ty.sec*60):tyRate();
+ let wpm=Math.round(rate/5);
+ let acc=(ty.chars+ty.mistakes)?Math.round(ty.chars/(ty.chars+ty.mistakes)*100):100;
+ let rank=rankOf(rate,acc);
  document.getElementById("ty-meta").textContent="終了";
- document.getElementById("ty-result").innerHTML='<p class="big">'+rate+'文字/分</p><p>正確率 '+acc+'% / 入力 '+ty.chars+'文字</p>';
- if(ty.sec>0){db.ty.push({d:today(),rate:rate,acc:acc,course:tyCourse.value});markDay();save()}
+ let html='<p class="big">'+rate+'文字/分（'+wpm+' WPM）</p><p>正確率 '+acc+'% / 入力 '+ty.chars+'文字 / ミス '+ty.mistakes+'回</p>';
+ html+='<p>腕試しランク: <b>'+rank+'</b></p>';
+ let score=null;
+ if(ty.mode==="sushi"){
+  score=Math.max(0,ty.chars*10-ty.mistakes*5);
+  let names={easy:"お手軽",normal:"お勧め",hard:"高級"};
+  let best=db.sushiBest[ty.diff]||0;
+  if(score>best){db.sushiBest[ty.diff]=score;best=score}
+  html+='<p>'+names[ty.diff]+'コース スコア: <b>'+score+'点</b>（自己ベスト '+best+'点）</p>';
+ }
+ let weak=Object.entries(db.weakKeys).sort((a,b)=>b[1]-a[1]).slice(0,5);
+ if(weak.length)html+='<p class="muted">苦手キー: '+weak.map(w=>w[0]+"（"+w[1]+"回）").join("、")+'</p>';
+ document.getElementById("ty-result").innerHTML=html;
+ if(ty.sec>0){db.ty.push({d:today(),rate:rate,wpm:wpm,acc:acc,rank:rank,score:score,course:ty.mode==="course"?tyCourse.value:(ty.mode==="rank"?"腕試し":"寿司打風")});markDay();save()}
 }
 document.getElementById("ty-input").addEventListener("input",e=>{
  if(!ty.on)return;
- let target=document.getElementById("ty-q").textContent;
+ let target=ty.queue[ty.pos];
  if(e.target.value===target){
+  if(!ty.done[ty.pos]){
+   ty.done[ty.pos]=true;
    ty.chars+=target.length;ty.correct+=target.length;ty.total+=target.length;
-   tyNext();
+  }
+  if(ty.pos<ty.queue.length-1){ty.pos++;tyShow()}
+  else if(ty.sec===0)finishTy();
+  else{ty.queue=ty.queue.concat(shuffle(tyList()));ty.pos++;tyShow()}
  }
 });
 document.getElementById("ty-input").addEventListener("keydown",e=>{
- if(ty.on&&e.key.length===1)ty.total++;
+ if(e.key==="Tab"){e.preventDefault();startTy();return}
+ if(!ty.on||e.isComposing)return;
+ if(e.key.length===1){
+  ty.total++;
+  let target=ty.queue[ty.pos]||"";
+  let expected=target[e.target.value.length];
+  if(expected&&e.key!==expected){
+   ty.mistakes++;
+   let k=expected.toLowerCase();
+   if(/^[a-z0-9]$/.test(k)){db.weakKeys[k]=(db.weakKeys[k]||0)+1;save()}
+  }
+ }
 });
-/* records */
+document.addEventListener("keydown",e=>{
+ if(e.key!=="Tab")return;
+ if(document.getElementById("tab-ty").hidden)return;
+ if(e.target.id==="ty-input")return;
+ e.preventDefault();startTy();
+});
+document.getElementById("ty-next").onclick=()=>{if(ty.on&&ty.pos<ty.queue.length-1){ty.pos++;tyShow()}};
+document.getElementById("ty-prev").onclick=()=>{if(ty.on&&ty.pos>0){ty.pos--;tyShow()}};
+/* ---------- records ---------- */
 function streak(){
  let n=0,d=new Date();
  while(true){let k=d.toISOString().slice(0,10);if(db.days[k]){n++;d.setDate(d.getDate()-1)}else break}
@@ -216,12 +464,23 @@ function renderRec(){
  let mastered=Object.values(db.sc).filter(x=>x.ok>0).length;
  let html="<h2>記録</h2><p>連続日数: "+streak()+"日 / 習得したショートカット: "+mastered+" / "+SHORTCUTS.length+"問</p>";
  html+="<p>Excel関数: 正解"+db.ex.ok+" 不正解"+db.ex.ng+"</p>";
+ html+="<p>今日の復習: "+dueList().length+"問 / 時間制限ドリル自己ベスト: "+(db.drillBest||0)+"問</p>";
+ let cleared=LESSONS.filter(l=>db.lessons[l.id]&&db.lessons[l.id].best>=70).length;
+ html+="<p>レッスン制: "+cleared+" / "+LESSONS.length+"レッスンを70%以上でクリア</p>";
+ let ranks=db.ty.filter(t=>t.rank);
+ if(ranks.length)html+="<p>腕試し最高ランク: "+ranks[ranks.length-1].rank+"（直近）</p>";
+ let sushiNames={easy:"お手軽",normal:"お勧め",hard:"高級"};
+ let sushi=Object.keys(db.sushiBest).filter(k=>db.sushiBest[k]>0);
+ if(sushi.length)html+="<p>寿司打風ベスト: "+sushi.map(k=>sushiNames[k]+" "+db.sushiBest[k]+"点").join(" / ")+"</p>";
  html+="<h2>苦手リスト</h2>";
  html+=weak.length?"<table><tr><th>操作</th><th>キー</th><th>×</th></tr>"+weak.map(x=>"<tr><td>"+x.s.q+"</td><td>"+x.s.disp+"</td><td>"+x.st.ng+"</td></tr>").join("")+"</table>":"<p class='muted'>まだありません</p>";
+ html+="<h2>苦手キー分析</h2>";
+ let wk=Object.entries(db.weakKeys).sort((a,b)=>b[1]-a[1]).slice(0,10);
+ html+=wk.length?"<table><tr><th>キー</th><th>ミス回数</th></tr>"+wk.map(w=>"<tr><td>"+w[0]+"</td><td>"+w[1]+"</td></tr>").join("")+"</table>":"<p class='muted'>まだありません</p>";
  html+="<h2>タイピング速度推移</h2>";
  let recent=db.ty.slice(-10);
- html+=recent.length?recent.map(t=>"<div class='muted'>"+t.d+" "+t.course+" "+t.rate+"文字/分 正確率"+t.acc+"%</div><div class='bar' style='width:"+Math.min(100,t.rate/3)+"%'></div>").join(""):"<p class='muted'>まだありません</p>";
+ html+=recent.length?recent.map(t=>"<div class='muted'>"+t.d+" "+t.course+" "+t.rate+"文字/分"+(t.wpm?"（"+t.wpm+" WPM）":"")+" 正確率"+t.acc+"%"+(t.rank?" ランク"+t.rank:"")+"</div><div class='bar' style='width:"+Math.min(100,t.rate/3)+"%'></div>").join(""):"<p class='muted'>まだありません</p>";
  document.getElementById("rec-body").innerHTML=html;
 }
-document.getElementById("rec-reset").onclick=()=>{if(confirm("記録をすべて消しますか？")){db={sc:{},fav:{},ty:[],days:{},ex:{ok:0,ng:0}};save();renderRec();nextSc();nextEx()}};
+document.getElementById("rec-reset").onclick=()=>{if(confirm("記録をすべて消しますか？")){db={sc:{},fav:{},ty:[],days:{},ex:{ok:0,ng:0},srs:{},lessons:{},weakKeys:{},drillBest:0,sushiBest:{}};save();renderRec();renderLessonSel();buildSc();ex={queue:shuffle(EXCEL.map((q,i)=>i)),pos:0,answered:{}};showEx()}};
 </script></body></html>
