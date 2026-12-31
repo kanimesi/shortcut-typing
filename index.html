@@ -27,6 +27,9 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px
 .badge{display:inline-block;background:#333;border-radius:10px;padding:1px 10px;font-size:13px}
 .listrow{display:flex;gap:12px;align-items:baseline;padding:10px 4px;border-bottom:1px solid #333;cursor:pointer}
 .listrow:active{background:#222}.listkey{font-weight:bold;min-width:150px;word-break:break-all}.listdesc{flex:1}
+.exrow{display:block;padding:14px 4px;border-bottom:1px solid #333;cursor:pointer}.exrow:active{background:#222}
+.exhead{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.exname{font-size:19px;font-weight:bold;word-break:break-all}
+.exdesc{font-size:17px;margin:4px 0 8px}.exmeta{font-size:14px;color:#ccc;word-break:break-all}.exmeta b{color:#999;font-weight:normal}
 @media(max-width:520px){.listkey{min-width:110px}}
 @media(max-width:520px){.wrap{padding:12px}h1{font-size:18px}.q{font-size:21px}.keybig{font-size:27px}nav button{padding:12px 6px;font-size:15px}.navrow button{flex:1}}
 </style></head><body><div class="wrap">
@@ -542,7 +545,7 @@ function scTip(s){
  return s.disp+" を声に出して3回言ってから、実際に1回押してみてください。";
 }
 const EX_LEARN={
-"SUMIF":["SUMIF(合計範囲, 条件範囲, 条件) または SUMIF(条件範囲, 条件, 合計範囲)","=SUMIF(A:A,\"営業部\",C:C)","部門別・科目別など、1つの条件で金額を集計するとき。"],
+"SUMIF":["SUMIF(条件範囲, 条件, 合計範囲)","=SUMIF(A:A,\"営業部\",C:C)","部門別・科目別など、1つの条件で金額を集計するとき。"],
 "SUMIFS":["SUMIFS(合計範囲, 条件範囲1, 条件1, 条件範囲2, 条件2…)","=SUMIFS(C:C,A:A,\"営業部\",B:B,\">=2026/4/1\")","部門×期間など複数条件の集計。月次資料の主力です。"],
 "COUNTIF":["COUNTIF(範囲, 条件)","=COUNTIF(A:A,\"未払い\")","件数チェック・未処理件数の確認に。"],
 "COUNTIFS":["COUNTIFS(条件範囲1, 条件1, 条件範囲2, 条件2…)","=COUNTIFS(A:A,\"営業部\",B:B,\">0\")","複数条件の件数確認に。"],
@@ -600,14 +603,44 @@ const EX_LEARN={
 "SLN":["SLN(取得価額, 残存価額, 耐用年数)","=SLN(1000000,0,5)","定額法の減価償却費計算に。"],
 "PMT":["PMT(利率, 期間, 現在価値)","=PMT(0.02/12,60,-1000000)","借入の毎月返済額計算に。"],
 "ASC":["ASC(文字列)","=ASC(A2)","全角→半角変換。CSV整形に。"],
-"PHONETIC":["PHONETIC(参照)","=PHONETIC(A2)","入力時のふりがな取り出しに。"]
+"PHONETIC":["PHONETIC(参照)","=PHONETIC(A2)","入力時のふりがな取り出しに。"],
+"AND":["AND(条件1, 条件2…)","=AND(A2>0,B2=\"済\")","金額とステータスなど、複数条件をすべて満たす行のチェックに。"],
+"OR":["OR(条件1, 条件2…)","=OR(A2=\"未払い\",B2<TODAY())","未払い、または期限切れなど、どれか1つでも当てはまる行の抽出に。"],
+"=ROUNDDOWN(A1*1.1,0)":["ROUNDDOWN(税抜金額×1.1, 0)","=ROUNDDOWN(A1*1.1,0)","消費税10%込み金額を円未満切り捨てで求めるとき。","ROUNDDOWN（税込計算）"],
+"GETPIVOTDATA":["GETPIVOTDATA(データフィールド, ピボットテーブル, フィールド1, アイテム1…)","=GETPIVOTDATA(\"金額\",$A$3,\"部門\",\"営業部\")","ピボットテーブルの集計値を、セルの位置ではなく項目名で取り出すときに。"],
+"RAND":["RAND()","=RAND()","抽出チェック用のランダムな並び替えなどに。再計算のたびに値が変わります。"],
+"RANDBETWEEN":["RANDBETWEEN(最小値, 最大値)","=RANDBETWEEN(1,100)","サンプル抽出用の整数を作るときに。再計算のたびに値が変わります。"],
+"=SUM($B$2:B2)":["SUM($開始セル:現在行のセル)","C2に =SUM($B$2:B2) と入れて下へコピー","売上や入出金の累計を1行ずつ積み上げるとき。","SUM（累計）"],
+"=B2/C2-1":["当期 ÷ 前期 − 1","=B2/C2-1（表示形式は％）","売上高や利益の前年比・増減率を出すときに。","前年比の式"],
+"=B2/$B$10":["項目 ÷ 合計（合計セルは絶対参照）","=B2/$B$10（表示形式は％）","科目別・部門別の構成比を出すときに。","構成比の式"],
+"=ROUND(A1,-3)":["ROUND(金額, -3)","=ROUND(A1,-3)","金額を千円単位に四捨五入して資料に表示するとき。","ROUND（千円単位）"],
+"=EOMONTH(A1,1)":["EOMONTH(日付, 1)","=EOMONTH(A1,1)","翌月末払いなど、翌月の月末日を求めるとき。","EOMONTH（翌月末）"]
 };
+const EX_CATS=["集計","検索・参照","条件分岐・判定","数値・財務","日付","文字列","順位・統計","抽出・並べ替え","実務式・その他"];
+const EX_CAT=[
+"集計","集計","集計","集計","検索・参照","検索・参照","検索・参照","検索・参照","条件分岐・判定","条件分岐・判定",
+"条件分岐・判定","条件分岐・判定","条件分岐・判定","数値・財務","数値・財務","数値・財務","数値・財務","日付","日付","日付",
+"日付","日付","日付","日付","日付","日付","文字列","文字列","文字列","文字列",
+"文字列","文字列","文字列","順位・統計","順位・統計","順位・統計","順位・統計","順位・統計","順位・統計","抽出・並べ替え",
+"抽出・並べ替え","抽出・並べ替え","文字列","文字列","文字列","集計","集計","集計","実務式・その他","実務式・その他",
+"実務式・その他","実務式・その他","条件分岐・判定","条件分岐・判定","条件分岐・判定","数値・財務","数値・財務","実務式・その他","実務式・その他","実務式・その他",
+"集計","集計","順位・統計","条件分岐・判定","数値・財務","日付","数値・財務","数値・財務","文字列","文字列"];
+const EX_DESC=[
+"条件に合う金額だけを合計する","複数条件すべてに合う金額を合計する","条件に合うセルの件数を数える","空白でない入力済みセルの件数を数える","コードを縦方向に探して対応する値を返す","検索範囲と戻り範囲を分けて値を引く","行と列の位置にある値を取り出す","検索値が何番目にあるか位置を返す","エラーになったときに代わりの値を返す","条件が成り立つかどうかで表示を切り替える",
+"複数の条件を上から順に判定して区分する","すべての条件が成り立つか判定する","どれか1つの条件が成り立つか判定する","指定した桁で四捨五入する","指定した桁で切り上げる","指定した桁で切り捨てる","税抜金額に1.1を掛けて円未満を切り捨てる","今日の日付を自動で表示する","現在の日付と時刻を自動で表示する","年・月・日の数値から日付を作る",
+"指定した月数だけ先の月末日を求める","指定した月数だけ先の同じ日付を求める","2つの日付の差を年・月・日で求める","土日と祝日を除いた営業日数を数える","営業日ベースで何日後の日付を求める","日付から曜日を番号で判定する","文字列の文字数を数える","文字列の左端から文字を取り出す","文字列の途中から文字を取り出す","文字列の中の指定した文字を置き換える",
+"余分な空白を取り除いて整える","数値や日付を書式付きの文字列に変える","文字列として入った数値を計算できる数値に変える","範囲の中で一番大きい値を返す","条件に合う中での最大値を返す","n番目に大きい値を返す","値が何位か順位を付ける","範囲の平均を求める","真ん中の値（中央値）を求める","重複を取り除いて一覧を作る",
+"条件に合う行だけを抽出する","範囲を指定した列の順に並べ替える","区切り文字で文字列を分割する","区切り文字を付けて複数の文字列を結合する","複数のセルの文字列をそのまま結合する","対応する数値同士を掛けてから合計する","フィルターで表示中のセルだけを集計する","ピボットテーブルの集計値を項目名で取り出す","セルの行番号を返す","連続した番号をまとめて作る",
+"0以上1未満のランダムな数値を返す","指定範囲のランダムな整数を返す","値がエラーかどうか判定する","セルが空白かどうか判定する","値が数値かどうか判定する","マイナスを除いた絶対値を返す","割り算の余りを求める","開始位置を固定して金額を累計する","当期と前期から増減率を求める","全体に対する項目の割合を求める",
+"複数条件すべてに合うセルの件数を数える","複数条件に合うセルの平均を求める","条件に合う中での最小値を返す","#N/Aのときだけ代わりの値を返す","金額を千円単位に四捨五入する","日付の翌月の月末日を求める","定額法の減価償却費を求める","借入の毎回返済額を求める","全角文字を半角文字に変換する","漢字セルに入力されたふりがなを取り出す"];
 function exName(q){return q.c[q.a]}
-function exLearn(q){
+function exLearn(q,idx){
  let name=exName(q);
  let d=EX_LEARN[name];
- if(d)return{title:name,dd1:d[0],dd2:d[1],dd3:d[2]};
- return{title:q.c[q.a],dd1:q.ex,dd2:"例は練習問題の解説で確認できます。",dd3:"経理の実務で使う場面を1つ思い浮かべてから練習へ進むと覚えやすくなります。"};
+ let desc=(idx>=0&&EX_DESC[idx])||q.q;
+ let cat=(idx>=0&&EX_CAT[idx])||"実務式・その他";
+ if(d)return{title:d[3]||name,desc:desc,cat:cat,dd1:d[0],dd2:d[1],dd3:d[2]};
+ return{title:name,desc:desc,cat:cat,dd1:q.ex,dd2:"例は練習問題の解説で確認できます。",dd3:"経理の実務で使う場面を1つ思い浮かべてから練習へ進むと覚えやすくなります。"};
 }
 let learn={type:"sc",cat:"すべて",queue:[],pos:0,view:"card"};
 function escH(t){return String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
@@ -632,27 +665,37 @@ function renderLearnList(){
     r.onclick=()=>{learn.pos=learn.queue.indexOf(idx);showLearn();setLearnView("card")};
     box.appendChild(r)})});
  }else{
-  learn.queue.forEach(idx=>{let q=EXCEL[idx],d=exLearn(q);
-   if(kw&&!(d.title+" "+q.q+" "+q.ex).toLowerCase().includes(kw))return;shown++;
-   let r=document.createElement("div");r.className="listrow";
-   r.innerHTML='<span class="listkey">'+escH(d.title)+'</span><span class="listdesc">'+escH(q.q)+'</span>';
-   r.onclick=()=>{learn.pos=learn.queue.indexOf(idx);showLearn();setLearnView("card")};
-   box.appendChild(r)});
+  let groups={};learn.queue.forEach(idx=>{let q=EXCEL[idx],d=exLearn(q,idx);
+   let hay=(d.title+" "+exName(q)+" "+d.desc+" "+d.cat+" "+d.dd1+" "+d.dd2+" "+d.dd3+" "+q.q+" "+q.ex).toLowerCase();
+   if(kw&&!hay.includes(kw))return;
+   (groups[d.cat]=groups[d.cat]||[]).push(idx)});
+  EX_CATS.forEach(cat=>{let idxs=groups[cat];if(!idxs)return;
+   let h=document.createElement("h2");h.textContent=cat+"（"+idxs.length+"）";box.appendChild(h);
+   idxs.forEach(idx=>{let q=EXCEL[idx],d=exLearn(q,idx);shown++;
+    let r=document.createElement("div");r.className="exrow";
+    r.innerHTML='<div class="exhead"><span class="exname">'+escH(d.title)+'</span><span class="badge">'+escH(d.cat)+'</span></div>'
+     +'<div class="exdesc">'+escH(d.desc)+'</div>'
+     +'<div class="exmeta"><b>書式</b> '+escH(d.dd1)+'</div>'
+     +'<div class="exmeta"><b>例</b> '+escH(d.dd2)+'</div>'
+     +'<div class="exmeta"><b>経理での使いどころ</b> '+escH(d.dd3)+'</div>';
+    r.onclick=()=>{learn.pos=learn.queue.indexOf(idx);showLearn();setLearnView("card")};
+    box.appendChild(r)})});
  }
- document.getElementById("learn-list-count").textContent=shown+"件";
+ document.getElementById("learn-list-count").textContent=learn.type==="ex"?shown+"件 / 全"+EXCEL.length+"問":shown+"件";
  if(!shown)box.innerHTML='<p class="muted">該当なし</p>';
 }
 function learnCats(){
  let sel=document.getElementById("learn-cat");sel.innerHTML="";
- let list=learn.type==="sc"?["すべて"].concat(cats):["すべて"];
+ let list=learn.type==="sc"?["すべて"].concat(cats):["すべて"].concat(EX_CATS);
  list.forEach(c=>{let o=document.createElement("option");o.textContent=c;sel.appendChild(o)});
  sel.value=learn.cat="すべて";
+ document.getElementById("learn-search").placeholder=learn.type==="ex"?"検索（関数名・解説・書式・例）":"検索（キー・説明）";
 }
 function buildLearn(){
  learn.type=document.getElementById("learn-type").value;
  learn.cat=document.getElementById("learn-cat").value||"すべて";
  if(learn.type==="sc")learn.queue=SHORTCUTS.map((s,i)=>i).filter(i=>learn.cat==="すべて"||SHORTCUTS[i].cat===learn.cat);
- else learn.queue=EXCEL.map((q,i)=>i);
+ else learn.queue=EXCEL.map((q,i)=>i).filter(i=>learn.cat==="すべて"||EX_CAT[i]===learn.cat);
  learn.pos=0;showLearn();if(learn.view==="list")renderLearnList();
 }
 function showLearn(){
@@ -673,8 +716,8 @@ function showLearn(){
   document.getElementById("learn-fav").hidden=false;
   document.getElementById("learn-fav").textContent=db.fav[idx]?"★ お気に入り":"☆ お気に入り";
  }else{
-  let q=EXCEL[idx],d=exLearn(q);
-  document.getElementById("learn-meta").textContent="Excel関数 / "+q.q;
+  let q=EXCEL[idx],d=exLearn(q,idx);
+  document.getElementById("learn-meta").textContent="Excel関数 / "+d.cat+" / "+d.desc;
   document.getElementById("learn-title").textContent=d.title;
   document.getElementById("learn-dt1").textContent="書式";
   document.getElementById("learn-dd1").textContent=d.dd1;
