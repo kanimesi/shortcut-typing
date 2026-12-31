@@ -25,12 +25,22 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px
 .navrow{display:flex;gap:8px;align-items:center;margin:10px 0}
 .navrow .spacer{flex:1}
 .badge{display:inline-block;background:#333;border-radius:10px;padding:1px 10px;font-size:13px}
-.listrow{display:flex;gap:12px;align-items:baseline;padding:10px 4px;border-bottom:1px solid #333;cursor:pointer}
-.listrow:active{background:#222}.listkey{font-weight:bold;min-width:150px;word-break:break-all}.listdesc{flex:1}
-.exrow{display:block;padding:14px 4px;border-bottom:1px solid #333;cursor:pointer}.exrow:active{background:#222}
-.exhead{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.exname{font-size:19px;font-weight:bold;word-break:break-all}
-.exdesc{font-size:17px;margin:4px 0 8px}.exmeta{font-size:14px;color:#ccc;word-break:break-all}.exmeta b{color:#999;font-weight:normal}
-@media(max-width:520px){.listkey{min-width:110px}}
+.listcat{position:sticky;top:var(--navh,64px);z-index:5;background:#111;margin:24px 0 0;padding:10px 4px 8px;font-size:16px;border-bottom:2px solid #555}
+.listcat:first-child{margin-top:6px}.listcat .cnt{color:#888;font-size:13px;font-weight:normal;margin-left:8px}
+.listrow{display:grid;grid-template-columns:158px 1fr auto;gap:2px 14px;align-items:center;padding:11px 8px;border-bottom:1px solid #2a2a2a;border-radius:6px;cursor:pointer}
+.listrow.alt,.exrow.alt{background:#161616}
+.listrow:hover,.exrow:hover{background:#1e1e1e}.listrow:active,.exrow:active{background:#262626}
+.listrow:focus-visible,.exrow:focus-visible{outline:2px solid #4a90d9;outline-offset:-2px}
+.listkey{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;font-weight:bold;background:#222;border:1px solid #444;border-radius:6px;padding:3px 8px;text-align:center;line-height:1.35;overflow-wrap:anywhere}
+.listdesc{font-size:16px;line-height:1.45}.favstar{color:#ffd76a;margin-left:6px}
+.liststat{color:#888;font-size:13px;white-space:nowrap;text-align:right}.liststat .ngc{color:#ff8a8a}
+.exrow{display:block;padding:16px 8px;border-bottom:1px solid #2a2a2a;border-radius:6px;cursor:pointer}
+.exhead{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}.exname{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:20px;font-weight:bold;overflow-wrap:anywhere}
+.exdesc{font-size:16px;margin:3px 0 10px;line-height:1.5}
+.exmeta{display:grid;grid-template-columns:5.4em 1fr;gap:10px;font-size:15px;color:#ccc;margin-top:3px;line-height:1.55;overflow-wrap:anywhere}
+.exmeta b{color:#888;font-size:13px;font-weight:normal;padding-top:2px;white-space:nowrap}
+.exmeta .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;color:#ddd}
+@media(max-width:520px){.listrow{grid-template-columns:118px 1fr;padding:10px 6px;gap:2px 10px}.listkey{font-size:14px;padding:3px 4px}.listdesc{font-size:15px}.liststat{grid-column:2;text-align:left}.exrow{padding:14px 6px}.exname{font-size:19px}.exmeta{grid-template-columns:5em 1fr;gap:8px}}
 @media(max-width:520px){.wrap{padding:12px}h1{font-size:18px}.q{font-size:21px}.keybig{font-size:27px}nav button{padding:12px 6px;font-size:15px}.navrow button{flex:1}}
 </style></head><body><div class="wrap">
 <h1>ショートカット・タイピング練習</h1>
@@ -650,6 +660,9 @@ function setLearnView(v){learn.view=v;
  document.getElementById("learn-card").hidden=v!=="card";
  document.getElementById("learn-list-wrap").hidden=v!=="list";
  if(v==="list")renderLearnList();}
+function listRowOpen(r,idx){let open=()=>{learn.pos=learn.queue.indexOf(idx);showLearn();setLearnView("card")};
+ r.onclick=open;r.tabIndex=0;r.setAttribute("role","button");
+ r.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open()}}}
 function renderLearnList(){
  let kw=document.getElementById("learn-search").value.trim().toLowerCase();
  let box=document.getElementById("learn-list");box.innerHTML="";let shown=0;
@@ -658,11 +671,12 @@ function renderLearnList(){
    if(kw&&!(s.disp+" "+s.q+" "+s.cat).toLowerCase().includes(kw))return;
    (groups[s.cat]=groups[s.cat]||[]).push(idx)});
   cats.forEach(cat=>{let idxs=groups[cat];if(!idxs)return;
-   let h=document.createElement("h2");h.textContent=cat+"（"+idxs.length+"）";box.appendChild(h);
-   idxs.forEach(idx=>{let s=SHORTCUTS[idx],st=db.sc[idx]||{ok:0,ng:0};shown++;
-    let r=document.createElement("div");r.className="listrow";
-    r.innerHTML='<span class="listkey">'+escH(s.disp)+'</span><span class="listdesc">'+escH(s.q)+(db.fav[idx]?' <span class="badge">★</span>':"")+'</span><span class="muted">正'+st.ok+' 誤'+st.ng+'</span>';
-    r.onclick=()=>{learn.pos=learn.queue.indexOf(idx);showLearn();setLearnView("card")};
+   let h=document.createElement("h2");h.className="listcat";h.innerHTML=escH(cat)+'<span class="cnt">'+idxs.length+'件</span>';box.appendChild(h);
+   idxs.forEach((idx,n)=>{let s=SHORTCUTS[idx],st=db.sc[idx]||{ok:0,ng:0};shown++;
+    let r=document.createElement("div");r.className="listrow"+(n%2?" alt":"");
+    let stat=(st.ok+st.ng)?'<span class="liststat">正'+st.ok+(st.ng?' <span class="ngc">誤'+st.ng+'</span>':"")+'</span>':"";
+    r.innerHTML='<span class="listkey">'+escH(s.disp)+'</span><span class="listdesc">'+escH(s.q)+(db.fav[idx]?'<span class="favstar">★</span>':"")+'</span>'+stat;
+    listRowOpen(r,idx);
     box.appendChild(r)})});
  }else{
   let groups={};learn.queue.forEach(idx=>{let q=EXCEL[idx],d=exLearn(q,idx);
@@ -670,18 +684,18 @@ function renderLearnList(){
    if(kw&&!hay.includes(kw))return;
    (groups[d.cat]=groups[d.cat]||[]).push(idx)});
   EX_CATS.forEach(cat=>{let idxs=groups[cat];if(!idxs)return;
-   let h=document.createElement("h2");h.textContent=cat+"（"+idxs.length+"）";box.appendChild(h);
-   idxs.forEach(idx=>{let q=EXCEL[idx],d=exLearn(q,idx);shown++;
-    let r=document.createElement("div");r.className="exrow";
+   let h=document.createElement("h2");h.className="listcat";h.innerHTML=escH(cat)+'<span class="cnt">'+idxs.length+'件</span>';box.appendChild(h);
+   idxs.forEach((idx,n)=>{let q=EXCEL[idx],d=exLearn(q,idx);shown++;
+    let r=document.createElement("div");r.className="exrow"+(n%2?" alt":"");
     r.innerHTML='<div class="exhead"><span class="exname">'+escH(d.title)+'</span><span class="badge">'+escH(d.cat)+'</span></div>'
      +'<div class="exdesc">'+escH(d.desc)+'</div>'
-     +'<div class="exmeta"><b>書式</b> '+escH(d.dd1)+'</div>'
-     +'<div class="exmeta"><b>例</b> '+escH(d.dd2)+'</div>'
-     +'<div class="exmeta"><b>経理での使いどころ</b> '+escH(d.dd3)+'</div>';
-    r.onclick=()=>{learn.pos=learn.queue.indexOf(idx);showLearn();setLearnView("card")};
+     +'<div class="exmeta"><b>書式</b><span class="mono">'+escH(d.dd1)+'</span></div>'
+     +'<div class="exmeta"><b>例</b><span class="mono">'+escH(d.dd2)+'</span></div>'
+     +'<div class="exmeta"><b>使いどころ</b><span>'+escH(d.dd3)+'</span></div>';
+    listRowOpen(r,idx);
     box.appendChild(r)})});
  }
- document.getElementById("learn-list-count").textContent=learn.type==="ex"?shown+"件 / 全"+EXCEL.length+"問":shown+"件";
+ document.getElementById("learn-list-count").textContent=learn.type==="ex"?shown+"件 / 全"+EXCEL.length+"問":shown+"件 / 全"+SHORTCUTS.length+"問";
  if(!shown)box.innerHTML='<p class="muted">該当なし</p>';
 }
 function learnCats(){
@@ -761,6 +775,8 @@ document.addEventListener("keydown",e=>{
 document.getElementById("learn-view-card").onclick=()=>setLearnView("card");
 document.getElementById("learn-view-list").onclick=()=>setLearnView("list");
 document.getElementById("learn-search").oninput=renderLearnList;
+function setNavH(){document.documentElement.style.setProperty("--navh",document.querySelector("nav").offsetHeight+"px")}
+window.addEventListener("resize",setNavH);setNavH();
 learnCats();buildLearn();
 
 /* ---------- records ---------- */
